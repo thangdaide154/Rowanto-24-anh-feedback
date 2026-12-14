@@ -9,18 +9,26 @@ exports.handler = async function (event) {
 
   const req = {
     method: event.httpMethod,
+    url: event.rawUrl || ('/?' + (event.rawQuery || '')),
+    query: event.queryStringParameters || {},
     headers: event.headers || {},
     body: rawBody
   };
 
+  let bodyOut = '';
+  let isBase64 = false;
   const res = {
     statusCode: 200,
-    _body: '',
     setHeader(k, v) {
       headers[k] = v;
     },
     end(chunk) {
-      this._body = chunk ? String(chunk) : '';
+      if (Buffer.isBuffer(chunk)) {
+        bodyOut = chunk.toString('base64');
+        isBase64 = true;
+      } else {
+        bodyOut = chunk ? String(chunk) : '';
+      }
     }
   };
 
@@ -29,6 +37,7 @@ exports.handler = async function (event) {
   return {
     statusCode: res.statusCode,
     headers,
-    body: res._body
+    body: bodyOut,
+    isBase64Encoded: isBase64
   };
 };

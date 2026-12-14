@@ -2,9 +2,17 @@
   publish = "."
   functions = "netlify/functions"
 
+[functions]
+  node_bundler = "esbuild"
+
 [[redirects]]
   from = "/api/feedback"
   to = "/.netlify/functions/feedback"
+  status = 200
+
+[[redirects]]
+  from = "/Anh/*"
+  to = "/.netlify/functions/feedback?img=Anh/:splat"
   status = 200
 
 [[headers]]

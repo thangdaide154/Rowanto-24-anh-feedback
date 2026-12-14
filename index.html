@@ -281,9 +281,8 @@ const GH_REPO = 'Rowanto-24-anh-feedback';
 const GH_BRANCH = 'main';
 const TOKEN_KEY = 'rowanto_gh_token';
 const PIN_KEY = 'rowanto_admin_pin';
-// Nếu bạn vẫn mở qua link github.io và muốn dùng chung backend Netlify/Vercel,
-// hãy điền URL vào đây (VD: 'https://rowanto-feedback.netlify.app/api/feedback')
-const PROXY_API_URL = '';
+// Cho phép cả bản github.io dùng chung backend Netlify:
+const PROXY_API_URL = 'https://rowanto-24-anh-feedback.netlify.app/api/feedback';
 
 const $ = s => document.querySelector(s);
 const q = $('#query');

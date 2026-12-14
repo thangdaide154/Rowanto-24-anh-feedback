@@ -134,6 +134,30 @@ module.exports = async function handler(req, res) {
   const adminPin = process.env.ADMIN_PIN || '';
 
   if (req.method === 'GET') {
+    const reqUrl = new URL(req.url || '/', 'http://localhost');
+    const imgParam = (req.query && req.query.img) || reqUrl.searchParams.get('img') || '';
+    if (imgParam) {
+      let decodedImg = imgParam;
+      try { decodedImg = decodeURIComponent(imgParam); } catch (_) {}
+      if (!validateImagePath(decodedImg)) {
+        return sendJson(res, 400, { ok: false, error: 'Đường dẫn ảnh không hợp lệ.' });
+      }
+      try {
+        const apiPath = '/repos/' + OWNER + '/' + REPO + '/contents/' + decodedImg.split('/').map(encodeURIComponent).join('/') + '?ref=' + BRANCH + '&t=' + Date.now();
+        const ghRes = await ghFetch(apiPath, token, { headers: { 'Accept': 'application/vnd.github.raw' } });
+        const buf = Buffer.from(await ghRes.arrayBuffer());
+        const ext = decodedImg.split('.').pop().toLowerCase();
+        const mime = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif' }[ext] || 'application/octet-stream';
+        setCors(res);
+        res.statusCode = 200;
+        res.setHeader('Content-Type', mime);
+        res.setHeader('Cache-Control', 'public, max-age=300');
+        res.end(buf);
+        return;
+      } catch (err) {
+        return sendJson(res, err.statusCode || 404, { ok: false, error: err.message });
+      }
+    }
     try {
       const items = await fetchLatestItems(token);
       return sendJson(res, 200, { ok: true, requiresPin: Boolean(adminPin), items });
