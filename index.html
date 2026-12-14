@@ -1,76 +1,811 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rowanto | Tra cứu phản hồi</title>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rowanto | Tra cứu phản hồi</title>
 <style>
-:root{--ink:#15364c;--blue:#08567b;--muted:#4a6879;--line:#d8e4ea;--tint:#e9f4f9;--alert:#8b420b}
-*{box-sizing:border-box}body{margin:0;background:#f5f8fa;font:15px/1.52 "Segoe UI",Arial,sans-serif;color:var(--ink)}
-header{background:#14394f;color:white}header>div,main{width:min(1250px,94vw);margin:auto}header>div{padding:24px 0 27px}h1{font-size:clamp(23px,3vw,33px);letter-spacing:-.7px;line-height:1.2;margin:12px 0 0}
-header b{font-size:13px;letter-spacing:1.7px;color:#b7e8ff}header span{float:right;color:#c9dfec;font-size:14px}
+:root{--ink:#15364c;--blue:#08567b;--muted:#4a6879;--line:#d8e4ea;--tint:#e9f4f9;--alert:#8b420b;--danger:#a61b1b}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8fa;font:15px/1.52 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+header{background:#14394f;color:#fff}
+header>div,main{width:min(1250px,94vw);margin:auto}
+header>div{padding:22px 0 24px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+header b{font-size:13px;letter-spacing:1.7px;color:#b7e8ff;display:block}
+h1{font-size:clamp(23px,3vw,33px);letter-spacing:-.7px;line-height:1.2;margin:10px 0 0}
+.header-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.header-tag{color:#c9dfec;font-size:14px}
 main{padding:20px 0 50px}
 .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:0 0 14px}
-input,select,button{font:inherit;border:1px solid #b6ccd9;background:white;color:var(--ink);border-radius:7px;padding:9px 12px}input{min-width:200px;flex:1}button,select{cursor:pointer}button:hover{background:#e6f1f6}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #1684b9;outline-offset:3px}
-button[aria-pressed=true]{color:#fff;background:var(--blue);border-color:var(--blue)}output{font-size:14px;min-width:67px;text-align:right;color:var(--muted)}
-table{border-collapse:separate;border-spacing:0;width:100%;background:white;table-layout:fixed;border-radius:8px;border:1px solid var(--line);font-size:14px}
+input,select,button,textarea{font:inherit;border:1px solid #b6ccd9;background:#fff;color:var(--ink);border-radius:7px;padding:9px 12px}
+input[type=search]{min-width:200px;flex:1}
+textarea{width:100%;resize:vertical;min-height:76px;line-height:1.45}
+button,select{cursor:pointer}
+button:hover{background:#e6f1f6}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #1684b9;outline-offset:2px}
+button[aria-pressed=true],.btn-primary{color:#fff;background:var(--blue);border-color:var(--blue)}
+.btn-primary:hover{background:#064462}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.28);padding:6px 12px;font-size:13px}
+.btn-ghost:hover{background:rgba(255,255,255,.22)}
+.btn-sm{padding:5px 10px;font-size:13px}
+.btn-danger{color:var(--danger);border-color:#e4b4b4}
+.btn-danger:hover{background:#fdf2f2}
+output{font-size:14px;min-width:67px;text-align:right;color:var(--muted)}
+.status-banner{background:#e9f4f9;border-left:4px solid var(--blue);padding:10px 14px;border-radius:6px;font-size:14px;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.status-banner.err{background:#fdf2f2;border-left-color:var(--danger);color:#6e1212}
+table{border-collapse:separate;border-spacing:0;width:100%;background:#fff;table-layout:fixed;border-radius:8px;border:1px solid var(--line);font-size:14px}
 th,td{text-align:left;vertical-align:top;padding:15px 17px;overflow-wrap:anywhere}
-td{border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:#234e66;color:#fff;font-size:14px;padding:11px 17px;z-index:1}th:first-child{border-radius:7px 0 0 0}th:last-child{border-radius:0 7px 0 0}tbody tr:last-child td{border-bottom:0}
-tr:hover td{background:#fbfdff}tr[data-id="03"] td{background:#fffaf1}
-a{color:#08618c;font-weight:600;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
-#empty{margin:0;padding:28px 15px;text-align:center;background:#fff}
-@media(max-width:780px){header>div{padding:19px 0}header span{font-size:12px}input{width:100%;flex-basis:100%}select{flex:1}select,button{font-size:14px}output{margin-left:auto}table,tbody,tr,td{display:block}table{background:transparent;border:none}thead,colgroup{display:none}td{padding:11px 15px;border:none}td:before{display:block;font-weight:600;margin-bottom:4px;color:var(--muted);font-size:12px;letter-spacing:.2px}td:nth-child(1):before{content:"Vấn đề khách hàng gặp phải"}td:nth-child(2):before{content:"Cách giải quyết trong feedback"}td:nth-child(3):before{content:"Tên ảnh"}tr{border:1px solid var(--line);border-radius:8px;background:white;margin:0 0 13px;overflow:hidden}td+td{border-top:1px dashed var(--line)}}
-[hidden]{display:none!important}
-</style></head>
-<body>
-<header><div><b>ROWANTO</b><span>Tài liệu nội bộ</span><h1>Phản hồi về máy kéo giãn</h1></div></header>
-<main>
-<section class="controls" aria-label="Tìm kiếm và lọc"><input type="search" id="query" placeholder="Tìm theo số ảnh, dòng máy hoặc từ khóa như văn phòng, lắp máy…" aria-label="Tìm phản hồi"><select id="topic" aria-label="Lọc theo chủ đề"><option value="">Tất cả phản hồi</option><option value="nhom/Đi massage tốn tiền">Đi massage tốn tiền (chỉ tư vấn)</option><option value="nhom/Feedback page hãng">Feedback page hãng (chưa có)</option><option value="nhom/Gai cột sống">Gai cột sống</option><option value="nhom/Khách tỉnh lắp đặt">Khách tỉnh lắp đặt</option><option value="nhom/Lắp đặt oke">Lắp đặt oke</option><option value="nhom/Mới dùng chưa…">Mới dùng chưa… (tạm xếp)</option><option value="nhom/Phồng đĩa đệm">Phồng đĩa đệm (chỉ tư vấn)</option><option value="nhom/Tặng bố mẹ">Tặng bố mẹ (chỉ tư vấn)</option><option value="nhom/Thoát vị">Thoát vị</option><option value="nhom/Trượt đĩa đệm">Trượt đĩa đệm (chưa có)</option></select><button type="button" aria-pressed="false" id="unique">Ẩn ảnh cùng cuộc trò chuyện</button><button type="button" id="reset">Đặt lại</button><output aria-live="polite"></output></section>
-<table><colgroup><col style="width:29%"><col style="width:42%"><col style="width:29%"></colgroup><thead><tr><th>Vấn đề khách hàng gặp phải</th><th>Cách giải quyết trong feedback</th><th>Tên ảnh</th></tr></thead><tbody>
-<tr data-id="01" data-group="01" data-topic="Dùng tại nhà" data-types=""><td>Đau lưng kéo dài, đi làm về mệt mỏi và chân yếu, khó vận động thoải mái.</td><td>Chị duy trì kéo giãn đều vào sáng ngủ dậy và sau giờ làm về; sau hơn 20 ngày đến 1 tháng, chị phản hồi hết đau lưng, đi lại khỏe hẳn và nằm rất êm.</td><td><a href="Anh/11%20-%20Ph%E1%BA%A3n%20h%E1%BB%93i%20kh%C3%A1c/01%20-%20D26%20Signature%20-%20D%C3%B9ng%20s%C3%A1ng%20v%C3%A0%20sau%20gi%E1%BB%9D%20l%C3%A0m.webp" target="_blank" rel="noopener noreferrer">01 - D26 Signature - Dùng sáng và sau giờ làm.webp</a></td></tr>
-<tr data-id="02" data-group="02" data-topic="Chất lượng máy" data-types="Thoát vị"><td>Thoát vị đĩa đệm cột sống thắt lưng và thoái hóa đốt sống cổ, hay đau mỏi phải dùng thuốc giảm đau.</td><td>Shop giao nhanh, tư vấn lắp ráp nhiệt tình và CSKH hướng dẫn chi tiết cách tập ban đầu. Anh chụp ảnh máy tại nhà, nhận xét máy chắc chắn, chạy êm, kéo xong rất thoải mái, bệnh đỡ nhiều không cần uống thuốc giảm đau và tặng shop 5 sao.</td><td><a href="Anh/09%20-%20Tho%C3%A1t%20v%E1%BB%8B/02%20-%20D26%20-%20%E1%BA%A2nh%20m%C3%A1y%20t%E1%BA%A1i%20nh%C3%A0%20v%C3%A0%20%C4%91%C3%A1nh%20gi%C3%A1%205%20sao.webp" target="_blank" rel="noopener noreferrer">02 - D26 - Ảnh máy tại nhà và đánh giá 5 sao.webp</a></td></tr>
-<tr data-id="03" data-group="03" data-topic="Cần hỗ trợ" data-types=""><td>Lưng đỡ nhưng chưa khỏi hẳn; bị đau tay ở phần cáp tì nách khi kéo nên không tăng được lực kéo tối đa cho lưng.</td><td>Ở tuần đầu shop có gửi lại hướng dẫn và hỏi thăm (chị báo ổn, đỡ đau lưng). Khi chị phản ánh tình trạng đau tay vùng cáp nách ở mốc 1 tháng, trong ảnh chưa có phản hồi xử lý tiếp theo của shop.</td><td><a href="Anh/11%20-%20Ph%E1%BA%A3n%20h%E1%BB%93i%20kh%C3%A1c/03%20-%20D26%20Premium%20-%20%C4%90%E1%BB%A1%20%C4%91au%20l%C6%B0ng%20nh%C6%B0ng%20%C4%91au%20v%C3%B9ng%20n%C3%A1ch.webp" target="_blank" rel="noopener noreferrer">03 - D26 Premium - Đỡ đau lưng nhưng đau vùng nách.webp</a></td></tr>
-<tr data-id="04" data-group="04" data-topic="Hỗ trợ sau mua" data-types=""><td>Đau lưng kéo dài và chưa nắm rõ tư thế, cách nằm kéo giãn đúng khi mới dùng máy.</td><td>Shop gửi ảnh minh họa tư thế nằm kéo và dặn gọi khi cần hỗ trợ; sau hơn 20 ngày hỏi thăm lại, anh phản hồi tình trạng đau lưng đã giảm nhiều và cảm ơn shop đã quan tâm.</td><td><a href="Anh/11%20-%20Ph%E1%BA%A3n%20h%E1%BB%93i%20kh%C3%A1c/04%20-%20D26%20Signature%20-%20G%E1%BB%ADi%20%E1%BA%A3nh%20h%C6%B0%E1%BB%9Bng%20d%E1%BA%ABn%20v%C3%A0%20h%E1%BB%8Fi%20th%C4%83m.webp" target="_blank" rel="noopener noreferrer">04 - D26 Signature - Gửi ảnh hướng dẫn và hỏi thăm.webp</a></td></tr>
-<tr data-id="05" data-group="05" data-topic="Chất lượng máy" data-types=""><td>Lo ngại khung máy có đủ chắc chắn và khả năng điều chỉnh mức kéo giãn có ổn định khi dùng tại nhà hay không.</td><td>Anh khách gửi ảnh máy đặt tại nhà và xác nhận máy nằm rất chắc chắn, điều chỉnh kéo giãn ổn, không gặp trục trặc gì.</td><td><a href="Anh/11%20-%20Ph%E1%BA%A3n%20h%E1%BB%93i%20kh%C3%A1c/05%20-%20N%E1%BA%B1m%20ch%E1%BA%AFc%20ch%E1%BA%AFn%20v%C3%A0%20ch%E1%BB%89nh%20m%E1%BB%A9c%20k%C3%A9o%20t%E1%BB%91t.webp" target="_blank" rel="noopener noreferrer">05 - Nằm chắc chắn và chỉnh mức kéo tốt.webp</a></td></tr>
-<tr data-id="06" data-group="06" data-topic="Dùng tại nhà" data-types="Mới dùng chưa…"><td>Ngồi làm việc văn phòng cả ngày gây nhức mỏi, cứng ngang thắt lưng; lúc mới kéo giãn có cảm giác lưng hơi căng ê.</td><td>Shop giải thích cảm giác căng tức nhẹ ban đầu là do cơ và đốt sống mới làm quen, hướng dẫn làm đủ kỹ thuật 3 bước. Sau hơn 1 tháng sử dụng, anh phản hồi buổi chiều lưng không còn bị cứng như trước và dễ ngủ hơn.</td><td><a href="Anh/06%20-%20M%E1%BB%9Bi%20d%C3%B9ng%20ch%C6%B0a%20quen%20%28t%E1%BA%A1m%20x%E1%BA%BFp%29/06%20-%20V%C4%83n%20ph%C3%B2ng%20-%20B%E1%BB%9Bt%20c%E1%BB%A9ng%20l%C6%B0ng%20v%C3%A0o%20bu%E1%BB%95i%20chi%E1%BB%81u.webp" target="_blank" rel="noopener noreferrer">06 - Văn phòng - Bớt cứng lưng vào buổi chiều.webp</a></td></tr>
-<tr data-id="07" data-group="07" data-topic="Hỗ trợ sau mua" data-types=""><td>Thoái hóa đốt sống L4–L5 suốt 10 năm, đau lưng thường xuyên lan xuống chân; con cháu bận nên khó đi vật lý trị liệu đều.</td><td>Shop gọi điện tư vấn rồi gọi video hướng dẫn chú lắp máy và dùng đủ 3 bước ngay khi nhận hàng. Sau khoảng 1 tháng, chú cho biết đau lưng giảm nhiều, đi lại và đứng lên ngồi xuống thoải mái hơn, còn giới thiệu bạn sang thử máy.</td><td><a href="Anh/11%20-%20Ph%E1%BA%A3n%20h%E1%BB%93i%20kh%C3%A1c/07%20-%20Ng%C6%B0%E1%BB%9Di%20l%E1%BB%9Bn%20tu%E1%BB%95i%20-%20G%E1%BB%8Di%20video%20h%E1%BB%97%20tr%E1%BB%A3%20l%E1%BA%AFp%20m%C3%A1y.webp" target="_blank" rel="noopener noreferrer">07 - Người lớn tuổi - Gọi video hỗ trợ lắp máy.webp</a></td></tr>
-<tr data-id="08" data-group="08" data-topic="Dùng tại nhà" data-types=""><td>Làm đồng và khuân vác nặng khiến đau lưng 4–5 năm ngày càng nặng; người nhà bị thoát vị phải đi vật lý trị liệu.</td><td>Khi nhận máy D26 Signature, shop gọi video hướng dẫn lắp đặt và nhắc làm đủ 3 bước mỗi ngày. Sau hơn 1 tháng dùng đều, hai vợ chồng đều thấy nhẹ lưng, đứng lên ngồi xuống linh hoạt hơn và chồng chị không cần đi vật lý trị liệu nữa.</td><td><a href="Anh/11%20-%20Ph%E1%BA%A3n%20h%E1%BB%93i%20kh%C3%A1c/08%20-%20D26%20Signature%20-%20Hai%20v%E1%BB%A3%20ch%E1%BB%93ng%20c%C3%B9ng%20d%C3%B9ng.webp" target="_blank" rel="noopener noreferrer">08 - D26 Signature - Hai vợ chồng cùng dùng.webp</a></td></tr>
-<tr data-id="09" data-group="09" data-topic="Dùng tại nhà" data-types="Khách tỉnh lắp đặt,Lắp đặt oke,Mới dùng chưa…"><td>Lái xe tải hơn chục tiếng mỗi ngày, bị thoát vị 6–7 năm gây đau lưng và buốt chân nặng (từng phải tạt vào lề đường).</td><td>Anh tự lắp máy và được shop gọi video hướng dẫn sử dụng. Ban đầu anh thấy nhẹ lưng nhưng chưa hết đau; hơn 1 tháng sau dù chỉ kéo 3–4 lần/tuần, lưng anh đã ổn, hết buốt chân và còn giới thiệu thêm đồng nghiệp.</td><td><a href="Anh/04%20-%20Kh%C3%A1ch%20t%E1%BB%89nh%20l%E1%BA%AFp%20%C4%91%E1%BA%B7t/09%20-%20T%C3%A0i%20x%E1%BA%BF%20xe%20t%E1%BA%A3i%20-%20Tr%E1%BA%A3i%20nghi%E1%BB%87m%20sau%20h%C6%A1n%20m%E1%BB%99t%20th%C3%A1ng.webp" target="_blank" rel="noopener noreferrer">09 - Tài xế xe tải - Trải nghiệm sau hơn một tháng.webp</a></td></tr>
-<tr data-id="10" data-group="10" data-topic="Hỗ trợ sau mua" data-types="Khách tỉnh lắp đặt"><td>Thoái hóa L3–L4 gây đau lưng và tê buốt xuống tận gót chân; lớn tuổi ở quê, không rành nhắn tin và chưa biết tự lắp máy.</td><td>Shop gọi video Zalo hướng dẫn lắp đặt và sử dụng. Ở mốc nửa tháng chú thấy lưng đỡ nhức nhưng chân còn hơi tê; đến mốc 1 tháng chú báo lưng rất êm, chân hết tê hẳn, đạp xe và bế cháu thoải mái, đồng thời giới thiệu thêm bạn mua máy.</td><td><a href="Anh/04%20-%20Kh%C3%A1ch%20t%E1%BB%89nh%20l%E1%BA%AFp%20%C4%91%E1%BA%B7t/10%20-%20Kh%C3%A1ch%2068%20tu%E1%BB%95i%20-%20T%E1%BB%AB%20l%E1%BA%AFp%20m%C3%A1y%20%C4%91%E1%BA%BFn%20sau%20m%E1%BB%99t%20th%C3%A1ng.webp" target="_blank" rel="noopener noreferrer">10 - Khách 68 tuổi - Từ lắp máy đến sau một tháng.webp</a></td></tr>
-<tr data-id="11" data-group="10" data-topic="Hỗ trợ sau mua" data-types=""><td>Sau nửa tháng sử dụng, lưng đã đỡ nhức hơn nhưng chân vẫn còn cảm giác tê râm ran chưa hết hẳn.</td><td>Shop động viên chú kiên trì nằm kéo đều 1–2 lần/ngày; đến mốc tròn 1 tháng hỏi thăm lại, chú phản hồi lưng êm hẳn, chân hết tê hoàn toàn, đi xe đạp và bế cháu thoải mái (cùng khách ảnh 10).</td><td><a href="Anh/11%20-%20Ph%E1%BA%A3n%20h%E1%BB%93i%20kh%C3%A1c/11%20-%20H%E1%BB%8Fi%20th%C4%83m%20sau%20n%E1%BB%ADa%20th%C3%A1ng%20v%C3%A0%20m%E1%BB%99t%20th%C3%A1ng.webp" target="_blank" rel="noopener noreferrer">11 - Hỏi thăm sau nửa tháng và một tháng.webp</a></td></tr>
-<tr data-id="12" data-group="10" data-topic="Hỗ trợ sau mua" data-types="Khách tỉnh lắp đặt"><td>Thoái hóa L3–L4 tê buốt đến gót chân; ở quê, không rành thao tác điện thoại và lúc mới mở hộp chưa biết cách lắp máy.</td><td>Shop chủ động gọi điện trao đổi và gọi video qua Zalo để hướng dẫn chú từng bước lắp đặt và cách sử dụng ngay khi nhận hàng (cùng khách ảnh 10).</td><td><a href="Anh/04%20-%20Kh%C3%A1ch%20t%E1%BB%89nh%20l%E1%BA%AFp%20%C4%91%E1%BA%B7t/12%20-%20Kh%C3%A1ch%2068%20tu%E1%BB%95i%20-%20H%C6%B0%E1%BB%9Bng%20d%E1%BA%ABn%20l%E1%BA%AFp%20qua%20Zalo.webp" target="_blank" rel="noopener noreferrer">12 - Khách 68 tuổi - Hướng dẫn lắp qua Zalo.webp</a></td></tr>
-<tr data-id="13" data-group="13" data-topic="Hỗ trợ sau mua" data-types=""><td>Chưa kích hoạt phiếu bảo hành sau khi lắp máy và cần hướng dẫn cách sử dụng an toàn cho người mới dùng.</td><td>Chị khách gửi ảnh chồng nằm kéo và cho biết anh mới dùng thử đã rất thích. Shop dặn làm nóng cơ trước khi kéo, nghỉ trên máy 5–10 phút sau khi kéo và đeo đai cố định lưng 30–60 phút (chưa có xác nhận hoàn tất bảo hành).</td><td><a href="Anh/11%20-%20Ph%E1%BA%A3n%20h%E1%BB%93i%20kh%C3%A1c/13%20-%20%E1%BA%A2nh%20d%C3%B9ng%20th%E1%BB%AD%20v%C3%A0%20h%E1%BB%97%20tr%E1%BB%A3%20l%C3%A0m%20b%E1%BA%A3o%20h%C3%A0nh.webp" target="_blank" rel="noopener noreferrer">13 - Ảnh dùng thử và hỗ trợ làm bảo hành.webp</a></td></tr>
-<tr data-id="14" data-group="14" data-topic="Chất lượng máy" data-types=""><td>Băn khoăn về độ chắc chắn khi gia công, tiếng ồn mô tơ khi chạy và cách giữ ổn định cột sống sau khi kéo.</td><td>Shop gửi lưu ý khi ngồi dậy và đeo đai lưng khoảng 30 phút sau khi kéo; sau khi nhận và dùng thử, anh khách gửi ảnh máy và khen máy gia công chắc chắn, mô tơ chạy êm.</td><td><a href="Anh/11%20-%20Ph%E1%BA%A3n%20h%E1%BB%93i%20kh%C3%A1c/14%20-%20M%C3%A1y%20gia%20c%C3%B4ng%20ch%E1%BA%AFc%20v%C3%A0%20m%C3%B4%20t%C6%A1%20ch%E1%BA%A1y%20%C3%AAm.webp" target="_blank" rel="noopener noreferrer">14 - Máy gia công chắc và mô tơ chạy êm.webp</a></td></tr>
-<tr data-id="15" data-group="15" data-topic="Chất lượng máy" data-types="Gai cột sống,Lắp đặt oke"><td>Gai cột sống và đau cổ vai gáy gây chèn ép thần kinh; cần máy dễ lắp, chạy êm và chưa kích hoạt bảo hành.</td><td>Anh tự lắp máy, chụp nhiều góc gửi shop và nhận xét máy lắp dễ dàng, chạy êm ru; sau khi nằm kéo giãn anh thấy đỡ đau vai và lưng nhẹ nhàng hẳn.</td><td><a href="Anh/03%20-%20Gai%20c%E1%BB%99t%20s%E1%BB%91ng/15%20-%20C%E1%BB%95%20vai%20g%C3%A1y%20-%20D%E1%BB%85%20l%E1%BA%AFp%20v%C3%A0%20th%E1%BA%A5y%20nh%E1%BA%B9%20l%C6%B0ng.webp" target="_blank" rel="noopener noreferrer">15 - Cổ vai gáy - Dễ lắp và thấy nhẹ lưng.webp</a></td></tr>
-<tr data-id="16" data-group="02" data-topic="Hỗ trợ sau mua" data-types="Thoát vị"><td>Thoát vị đĩa đệm thắt lưng và thoái hóa đốt sống cổ, cần thiết bị uy tín và hướng dẫn chi tiết để tập luyện hàng ngày.</td><td>Anh khen shop giao nhanh, tư vấn lắp ráp nhiệt tình, CSKH hướng dẫn chu đáo; máy chạy êm, đỡ đau không phải uống thuốc giảm đau, chấm 5 sao và đầu tháng chủ động nhắn chúc shop kinh doanh tốt (cùng khách ảnh 02).</td><td><a href="Anh/09%20-%20Tho%C3%A1t%20v%E1%BB%8B/16%20-%20D26%20-%20L%E1%BB%9Di%20khen%20d%E1%BB%8Bch%20v%E1%BB%A5%20v%C3%A0%20l%E1%BB%9Di%20ch%C3%BAc%20shop.webp" target="_blank" rel="noopener noreferrer">16 - D26 - Lời khen dịch vụ và lời chúc shop.webp</a></td></tr>
-<tr data-id="17" data-group="17" data-topic="Hỗ trợ sau mua" data-types="Lắp đặt oke"><td>Đã nhận máy nhưng tệp video hướng dẫn lắp đặt cũ bị hết hạn nên chưa lắp được máy và chưa kích hoạt bảo hành.</td><td>Shop gửi lại video hướng dẫn lắp máy ngay cho anh. Ngay trong buổi chiều anh tự lắp xong, gửi ảnh đang nằm sử dụng và khen máy chắc chắn, kéo khỏe và êm.</td><td><a href="Anh/05%20-%20L%E1%BA%AFp%20%C4%91%E1%BA%B7t%20oke/17%20-%20D26%20-%20C%C3%B3%20video%20l%E1%BA%AFp%20m%C3%A1y%20v%C3%A0%20l%E1%BB%B1c%20k%C3%A9o%20%C3%AAm.webp" target="_blank" rel="noopener noreferrer">17 - D26 - Có video lắp máy và lực kéo êm.webp</a></td></tr>
-<tr data-id="18" data-group="18" data-topic="Dùng kết hợp" data-types="Thoát vị"><td>Thoát vị cả đốt sống cổ và đốt sống lưng, thường xuyên đau mỏi vùng cổ và lưng.</td><td>Anh dùng máy D12 kết hợp với ghế massage và máy trị liệu, phản hồi đau mỏi giảm rất nhiều và cả xóm đến kéo nhờ; shop nhắc anh duy trì đều và gửi ảnh sau khi lắp xong mô tơ.</td><td><a href="Anh/09%20-%20Tho%C3%A1t%20v%E1%BB%8B/18%20-%20D12%20-%20D%C3%B9ng%20c%C3%B9ng%20gh%E1%BA%BF%20massage%20v%C3%A0%20m%C3%A1y%20tr%E1%BB%8B%20li%E1%BB%87u.webp" target="_blank" rel="noopener noreferrer">18 - D12 - Dùng cùng ghế massage và máy trị liệu.webp</a></td></tr>
-<tr data-id="19" data-group="19" data-topic="Chất lượng máy" data-types="Thoát vị"><td>Thoát vị L4–L5 và C5–C6 gây tê đau mỏi cho bản thân và người nhà; cần làm phiếu bảo hành sau khi nhận máy.</td><td>Cô gửi ảnh xác nhận cả 2 máy đều chạy tốt, các con lăn chạy êm; cô nằm kéo 3 lần/ngày (mỗi lần 10–15 phút), cảm thấy rất thư giãn dễ chịu và tình trạng tê đau mỏi có cải thiện.</td><td><a href="Anh/09%20-%20Tho%C3%A1t%20v%E1%BB%8B/19%20-%20Mua%20hai%20m%C3%A1y%20cho%20gia%20%C4%91%C3%ACnh%20-%20Con%20l%C4%83n%20ch%E1%BA%A1y%20%C3%AAm.webp" target="_blank" rel="noopener noreferrer">19 - Mua hai máy cho gia đình - Con lăn chạy êm.webp</a></td></tr>
-<tr data-id="20" data-group="02" data-topic="Bản trùng" data-types="Thoát vị"><td>Thoát vị thắt lưng và thoái hóa đốt sống cổ gây đau mỏi kéo dài, cần được chăm sóc và hướng dẫn đúng cách.</td><td>Anh khen máy chắc chắn, chạy êm, CSKH hướng dẫn chu đáo, chấm 5 sao và nhắn chúc shop đầu tháng (ảnh này trùng nội dung với ảnh 16 và cùng khách với ảnh 02).</td><td><a href="Anh/09%20-%20Tho%C3%A1t%20v%E1%BB%8B/20%20-%20D26%20-%20B%E1%BA%A3n%20tr%C3%B9ng%20%E1%BA%A3nh%2016%20v%E1%BB%81%20d%E1%BB%8Bch%20v%E1%BB%A5.webp" target="_blank" rel="noopener noreferrer">20 - D26 - Bản trùng ảnh 16 về dịch vụ.webp</a></td></tr>
-<tr data-id="21" data-group="21" data-topic="Tư vấn trước khi dùng" data-types="Tặng bố mẹ"><td>Muốn mua máy tặng bố mẹ lớn tuổi nhưng con ở xa, lo bố mẹ không tự lắp đặt và sử dụng được.</td><td>Shop cam kết khi hàng tới sẽ liên hệ trực tiếp với bố mẹ qua video Zalo để hướng dẫn lắp đặt và sử dụng; khách đồng ý đặt hàng và để lại thông tin nhận (mới ở bước tư vấn).</td><td><a href="Anh/08%20-%20T%E1%BA%B7ng%20b%E1%BB%91%20m%E1%BA%B9/21%20-%20D26%20-%20T%C6%B0%20v%E1%BA%A5n%20mua%20m%C3%A1y%20cho%20b%E1%BB%91%20m%E1%BA%B9.webp" target="_blank" rel="noopener noreferrer">21 - D26 - Tư vấn mua máy cho bố mẹ.webp</a></td></tr>
-<tr data-id="22" data-group="22" data-topic="Tư vấn trước khi dùng" data-types="Phồng đĩa đệm"><td>Phồng đĩa đệm thắt lưng do ngồi làm việc lâu; lo ngại lực kéo quá mạnh và băn khoăn có cần hỏi bác sĩ trước khi dùng.</td><td>Shop giải thích cơ chế kéo điện tự động cùng đệm trượt giúp lực kéo nhẹ nhàng và khuyên chị hỏi ý kiến bác sĩ trước khi dùng; chị để lại địa chỉ đặt trước và chờ shop báo giá (chưa có trải nghiệm thực tế).</td><td><a href="Anh/07%20-%20Ph%E1%BB%93ng%20%C4%91%C4%A9a%20%C4%91%E1%BB%87m/22%20-%20D26%20-%20Ph%E1%BB%93ng%20%C4%91%C4%A9a%20%C4%91%E1%BB%87m%20v%C3%A0%20lo%20l%E1%BB%B1c%20k%C3%A9o%20m%E1%BA%A1nh.webp" target="_blank" rel="noopener noreferrer">22 - D26 - Phồng đĩa đệm và lo lực kéo mạnh.webp</a></td></tr>
-<tr data-id="23" data-group="23" data-topic="Tư vấn trước khi dùng" data-types="Đi massage tốn tiền"><td>Đi massage ngoài tiệm tốn kém thời gian và tiền bạc; băn khoăn máy tại nhà có dễ dùng và hai vợ chồng dùng chung được không.</td><td>Shop giải đáp máy dễ sử dụng và dùng chung được cho nhiều người trong gia đình bằng cách điều chỉnh phù hợp từng người; bác cân nhắc sự tiện lợi rồi để lại thông tin đặt 1 máy (chưa có phản hồi sau dùng).</td><td><a href="Anh/01%20-%20%C4%90i%20massage%20t%E1%BB%91n%20ti%E1%BB%81n/23%20-%20D26%20-%20%C4%90i%20massage%20t%E1%BB%91n%20ti%E1%BB%81n%20v%C3%A0%20th%E1%BB%9Di%20gian.webp" target="_blank" rel="noopener noreferrer">23 - D26 - Đi massage tốn tiền và thời gian.webp</a></td></tr>
-<tr data-id="24" data-group="24" data-topic="Tư vấn trước khi dùng" data-types=""><td>Đau lưng do thường xuyên mang vác nặng; lo ngại máy không phù hợp với tình trạng lưng và phân vân có cần hỏi bác sĩ trước không.</td><td>Shop giới thiệu cơ chế đệm trượt tự động và 4 con lăn hỗ trợ thư giãn lưng, đồng thời khuyên chú hỏi bác sĩ trước khi quyết định; chú để lại địa chỉ, SĐT chờ shop báo giá cụ thể (chưa có trải nghiệm sau mua).</td><td><a href="Anh/11%20-%20Ph%E1%BA%A3n%20h%E1%BB%93i%20kh%C3%A1c/24%20-%20D26%20-%20%C4%90au%20l%C6%B0ng%20khi%20mang%20v%C3%A1c%20n%E1%BA%B7ng.webp" target="_blank" rel="noopener noreferrer">24 - D26 - Đau lưng khi mang vác nặng.webp</a></td></tr>
-</tbody></table>
-<p id="empty" hidden>Không tìm thấy phản hồi phù hợp. Hãy thử từ khóa khác hoặc đặt lại bộ lọc.</p>
-</main>
-<script>
-const $=s=>document.querySelector(s),q=$('#query'),topic=$('#topic'),unique=$('#unique'),rows=Array.from(document.querySelectorAll('tbody tr'));
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();
-for (const title of new Set(rows.map(r=>r.dataset.topic))) topic.add(new Option(title,title));
-function refresh(){
- const keys=norm(q.value).split(' '), seen=new Set(),clean=unique.getAttribute('aria-pressed')==='true';
- let count=0;
- const textOf=r=>norm(r.textContent+' '+(r.dataset.topic||'')+' '+(r.dataset.types||''));
- const selected=r=>!topic.value||topic.value===r.dataset.topic||(topic.value.startsWith('nhom/')&&r.dataset.types.split(',').includes(topic.value.slice(5)));
- const phrase=keys.join(' ');
- const preferPhrase=keys.length>1&&rows.some(r=>selected(r)&&textOf(r).includes(phrase));
- rows.forEach(r=>{const id=r.dataset.group,content=textOf(r);
- const show=selected(r)&&(preferPhrase?content.includes(phrase):keys.every(k=>content.includes(k)))&&!(clean&&seen.has(id));
- r.hidden=!show;if(show){seen.add(id);count++}});
- $('output').textContent=count+' / '+rows.length+' ảnh';$('#empty').hidden=count!==0;
- const missing={"Feedback page hãng": "Cần ảnh đánh giá hoặc bình luận trên fanpage. Ảnh 02 là tin nhắn Zalo.", "Trượt đĩa đệm": "Ảnh 24 chỉ nêu đau lưng khi mang vác. Cần ảnh có nhắc rõ trượt đĩa đệm."};
- $('#empty').textContent=missing[topic.value.slice(5)]||'Không tìm thấy phản hồi phù hợp. Hãy thử từ khóa khác hoặc đặt lại bộ lọc.';
+td{border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:#234e66;color:#fff;font-size:14px;padding:11px 17px;z-index:1}
+th:first-child{border-radius:7px 0 0 0}
+th:last-child{border-radius:0 7px 0 0}
+tbody tr:last-child td{border-bottom:0}
+tr:hover td{background:#fbfdff}
+tr[data-id="03"] td{background:#fffaf1}
+a{color:#08618c;font-weight:600;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#empty{margin:0;padding:28px 15px;text-align:center;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px}
+
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;width:min(680px,94vw);max-height:90vh;box-shadow:0 20px 50px rgba(10,35,52,.25);color:var(--ink)}
+dialog::backdrop{background:rgba(15,38,54,.5)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);background:#f8fbfd}
+.modal-head h2{margin:0;font-size:18px}
+.modal-body{padding:18px 20px;overflow-y:auto;max-height:calc(90vh - 130px);display:grid;gap:14px}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#f8fbfd}
+.field{display:grid;gap:6px}
+.field label{font-weight:600;font-size:13px;color:var(--ink)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.45}
+.checks{display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#fbfdff}
+.checks label{display:flex;align-items:center;gap:6px;font-weight:400;font-size:13px;cursor:pointer}
+.checks input{width:auto;padding:0}
+.preview-box{border:1px dashed #b6ccd9;border-radius:8px;padding:10px;background:#f8fbfd;text-align:center}
+.preview-box img{max-width:100%;max-height:220px;border-radius:6px;display:block;margin:0 auto 6px}
+.progress-msg{font-size:13px;color:var(--blue);font-weight:600;min-height:20px}
+.progress-msg.err{color:var(--danger)}
+
+@media(max-width:780px){
+  header>div{padding:18px 0}
+  .header-tag{font-size:12px}
+  input[type=search]{width:100%;flex-basis:100%}
+  select{flex:1}
+  select,button{font-size:14px}
+  output{margin-left:auto}
+  table,tbody,tr,td{display:block}
+  table{background:transparent;border:none}
+  thead,colgroup{display:none}
+  td{padding:11px 15px;border:none}
+  td:before{display:block;font-weight:600;margin-bottom:4px;color:var(--muted);font-size:12px;letter-spacing:.2px}
+  td:nth-child(1):before{content:"Vấn đề khách hàng gặp phải"}
+  td:nth-child(2):before{content:"Cách giải quyết trong feedback"}
+  td:nth-child(3):before{content:"Tên ảnh"}
+  tr{border:1px solid var(--line);border-radius:8px;background:#fff;margin:0 0 13px;overflow:hidden}
+  td+td{border-top:1px dashed var(--line)}
+  .field-row{grid-template-columns:1fr}
 }
-q.addEventListener('input',refresh);topic.addEventListener('change',refresh);
-unique.onclick=()=>{unique.setAttribute('aria-pressed',String(unique.getAttribute('aria-pressed')!=='true'));refresh()};
-$('#reset').onclick=()=>{q.value='';topic.value='';unique.setAttribute('aria-pressed','false');refresh();q.focus()};
-refresh();
-</script></body></html>
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div>
+      <b>ROWANTO</b>
+      <h1>Phản hồi về máy kéo giãn</h1>
+    </div>
+    <div class="header-right">
+      <span class="header-tag">Tài liệu nội bộ</span>
+      <button type="button" id="admin-btn" class="btn-ghost">Quản trị</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="sync-banner" class="status-banner" hidden>
+    <span id="sync-text"></span>
+    <button type="button" id="sync-close" class="btn-sm">Đóng</button>
+  </div>
+
+  <section class="controls" aria-label="Tìm kiếm và lọc">
+    <input type="search" id="query" placeholder="Tìm theo số ảnh, dòng máy hoặc từ khóa như văn phòng, lắp máy…" aria-label="Tìm phản hồi">
+    <select id="topic" aria-label="Lọc theo chủ đề">
+      <option value="">Tất cả phản hồi</option>
+      <option value="nhom/Đi massage tốn tiền">Đi massage tốn tiền (chỉ tư vấn)</option>
+      <option value="nhom/Feedback page hãng">Feedback page hãng (chưa có)</option>
+      <option value="nhom/Gai cột sống">Gai cột sống</option>
+      <option value="nhom/Khách tỉnh lắp đặt">Khách tỉnh lắp đặt</option>
+      <option value="nhom/Lắp đặt oke">Lắp đặt oke</option>
+      <option value="nhom/Mới dùng chưa…">Mới dùng chưa… (tạm xếp)</option>
+      <option value="nhom/Phồng đĩa đệm">Phồng đĩa đệm (chỉ tư vấn)</option>
+      <option value="nhom/Tặng bố mẹ">Tặng bố mẹ (chỉ tư vấn)</option>
+      <option value="nhom/Thoát vị">Thoát vị</option>
+      <option value="nhom/Trượt đĩa đệm">Trượt đĩa đệm (chưa có)</option>
+    </select>
+    <button type="button" aria-pressed="false" id="unique">Ẩn ảnh cùng cuộc trò chuyện</button>
+    <button type="button" id="reset">Đặt lại</button>
+    <button type="button" id="add-btn" class="btn-primary" hidden>+ Thêm feedback</button>
+    <output aria-live="polite"></output>
+  </section>
+
+  <table>
+    <colgroup><col style="width:29%"><col style="width:42%"><col style="width:29%"></colgroup>
+    <thead>
+      <tr>
+        <th>Vấn đề khách hàng gặp phải</th>
+        <th>Cách giải quyết trong feedback</th>
+        <th>Tên ảnh</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <p id="empty" hidden>Không tìm thấy phản hồi phù hợp. Hãy thử từ khóa khác hoặc đặt lại bộ lọc.</p>
+</main>
+
+<dialog id="auth-dialog" aria-labelledby="auth-title">
+  <form id="auth-form" method="dialog">
+    <div class="modal-head">
+      <h2 id="auth-title">Mở khóa chế độ quản trị</h2>
+      <button type="button" id="auth-close" class="btn-sm">Đóng</button>
+    </div>
+    <div class="modal-body">
+      <div class="hint">
+        Chế độ quản trị cho phép <strong>thêm feedback mới</strong>, <strong>cập nhật ảnh mới</strong>, <strong>sửa nội dung</strong> hoặc <strong>xóa dòng</strong> và đẩy thẳng lên GitHub repo <code>thangdaide154/Rowanto-24-anh-feedback</code>.<br>
+        Token chỉ lưu trên trình duyệt này (<code>localStorage</code>), không lưu vào mã nguồn công khai.
+      </div>
+      <div class="field">
+        <label for="gh-token">GitHub Personal Access Token</label>
+        <input type="password" id="gh-token" placeholder="ghp_... hoặc github_pat_..." autocomplete="off">
+        <span class="hint">
+          Chưa có token? <a href="https://github.com/settings/tokens/new?description=Rowanto-Feedback-Admin&scopes=repo" target="_blank" rel="noopener noreferrer">Bấm vào đây để tạo nhanh Classic Token (đã tích sẵn quyền repo)</a>, đặt thời hạn rồi copy dán vào ô trên.
+        </span>
+      </div>
+      <div id="auth-status" class="progress-msg"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" id="logout-btn" class="btn-danger" hidden>Khóa &amp; xóa token</button>
+      <button type="submit" id="auth-save" class="btn-primary">Kiểm tra &amp; mở khóa</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="item-dialog" aria-labelledby="item-title">
+  <form id="item-form">
+    <div class="modal-head">
+      <h2 id="item-title">Thêm feedback mới</h2>
+      <button type="button" id="item-close" class="btn-sm">Đóng</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field">
+          <label for="f-id">Số ảnh (ID)</label>
+          <input type="text" id="f-id" required placeholder="VD: 25">
+        </div>
+        <div class="field">
+          <label for="f-group">Mã cuộc trò chuyện (Group)</label>
+          <input type="text" id="f-group" required placeholder="Mặc định giống số ảnh">
+          <span class="hint">Nhập số ảnh cũ nếu đây là ảnh cùng 1 khách.</span>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="f-topic">Chủ đề chính</label>
+          <input type="text" id="f-topic" list="topic-list" required placeholder="VD: Dùng tại nhà">
+          <datalist id="topic-list">
+            <option value="Dùng tại nhà"></option>
+            <option value="Chất lượng máy"></option>
+            <option value="Hỗ trợ sau mua"></option>
+            <option value="Cần hỗ trợ"></option>
+            <option value="Dùng kết hợp"></option>
+            <option value="Tư vấn trước khi dùng"></option>
+            <option value="Bản trùng"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="f-folder">Thư mục lưu ảnh trong repo</label>
+          <select id="f-folder">
+            <option value="Anh/01 - Đi massage tốn tiền">01 - Đi massage tốn tiền</option>
+            <option value="Anh/02 - Feedback page hãng">02 - Feedback page hãng</option>
+            <option value="Anh/03 - Gai cột sống">03 - Gai cột sống</option>
+            <option value="Anh/04 - Khách tỉnh lắp đặt">04 - Khách tỉnh lắp đặt</option>
+            <option value="Anh/05 - Lắp đặt oke">05 - Lắp đặt oke</option>
+            <option value="Anh/06 - Mới dùng chưa quen (tạm xếp)">06 - Mới dùng chưa quen (tạm xếp)</option>
+            <option value="Anh/07 - Phồng đĩa đệm">07 - Phồng đĩa đệm</option>
+            <option value="Anh/08 - Tặng bố mẹ">08 - Tặng bố mẹ</option>
+            <option value="Anh/09 - Thoát vị">09 - Thoát vị</option>
+            <option value="Anh/10 - Trượt đĩa đệm">10 - Trượt đĩa đệm</option>
+            <option value="Anh/11 - Phản hồi khác" selected>11 - Phản hồi khác</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Nhóm đối chiếu (chọn 0 hoặc nhiều nhóm)</label>
+        <div class="checks" id="f-types">
+          <label><input type="checkbox" value="Đi massage tốn tiền"> Đi massage tốn tiền</label>
+          <label><input type="checkbox" value="Feedback page hãng"> Feedback page hãng</label>
+          <label><input type="checkbox" value="Gai cột sống"> Gai cột sống</label>
+          <label><input type="checkbox" value="Khách tỉnh lắp đặt"> Khách tỉnh lắp đặt</label>
+          <label><input type="checkbox" value="Lắp đặt oke"> Lắp đặt oke</label>
+          <label><input type="checkbox" value="Mới dùng chưa…"> Mới dùng chưa…</label>
+          <label><input type="checkbox" value="Phồng đĩa đệm"> Phồng đĩa đệm</label>
+          <label><input type="checkbox" value="Tặng bố mẹ"> Tặng bố mẹ</label>
+          <label><input type="checkbox" value="Thoát vị"> Thoát vị</label>
+          <label><input type="checkbox" value="Trượt đĩa đệm"> Trượt đĩa đệm</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-problem">Vấn đề khách hàng gặp phải</label>
+        <textarea id="f-problem" required placeholder="Mô tả vấn đề, tình trạng hoặc băn khoăn của khách..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="f-solution">Cách giải quyết trong feedback</label>
+        <textarea id="f-solution" required placeholder="Shop hỗ trợ thế nào và phản hồi/kết quả của khách ra sao..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="f-file" id="f-file-label">Chọn ảnh feedback (.webp, .jpg, .png)</label>
+        <input type="file" id="f-file" accept="image/*">
+        <label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:2px">
+          <input type="checkbox" id="f-webp" checked style="width:auto;padding:0">
+          Tự động nén sang <code>.webp</code> cho nhẹ trang (nên bật)
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="f-imagename">Tên file ảnh khi lưu</label>
+        <input type="text" id="f-imagename" required placeholder="VD: 25 - D26 - Phan hoi khach.webp">
+      </div>
+
+      <div class="preview-box" id="f-preview-box" hidden>
+        <img id="f-preview-img" alt="Xem trước ảnh">
+        <div id="f-preview-info" class="hint"></div>
+      </div>
+
+      <div id="item-status" class="progress-msg"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" id="item-cancel">Hủy</button>
+      <button type="submit" id="item-save" class="btn-primary">Lưu &amp; đẩy lên GitHub</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="data.js"></script>
+<script>
+const GH_OWNER = 'thangdaide154';
+const GH_REPO = 'Rowanto-24-anh-feedback';
+const GH_BRANCH = 'main';
+const TOKEN_KEY = 'rowanto_gh_token';
+
+const $ = s => document.querySelector(s);
+const q = $('#query');
+const topicSel = $('#topic');
+const uniqueBtn = $('#unique');
+const tbody = $('#tbody');
+const adminBtn = $('#admin-btn');
+const addBtn = $('#add-btn');
+const syncBanner = $('#sync-banner');
+const syncText = $('#sync-text');
+
+const authDialog = $('#auth-dialog');
+const itemDialog = $('#item-dialog');
+
+let items = Array.isArray(window.ROWANTO_FEEDBACKS) ? window.ROWANTO_FEEDBACKS.slice() : [];
+let adminUnlocked = false;
+let currentMode = 'add'; // 'add' | 'edit' | 'replace'
+let editingIndex = -1;
+let editingOriginalId = '';
+let editingOriginalPath = '';
+const sessionObjectUrls = new Map(); // imagePath -> blob URL for immediate preview before Pages rebuild
+
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
+const encodePath = p => (p || '').split('/').map(encodeURIComponent).join('/');
+const getToken = () => localStorage.getItem(TOKEN_KEY) || '';
+
+function showBanner(msg, isErr = false) {
+  syncText.textContent = msg;
+  syncBanner.classList.toggle('err', isErr);
+  syncBanner.hidden = false;
+}
+$('#sync-close').onclick = () => { syncBanner.hidden = true; };
+
+function populateTopicOptions() {
+  const prev = topicSel.value;
+  Array.from(topicSel.options).forEach(opt => {
+    if (opt.value && !opt.value.startsWith('nhom/')) opt.remove();
+  });
+  for (const title of new Set(items.map(r => r.topic).filter(Boolean))) {
+    topicSel.add(new Option(title, title));
+  }
+  if (Array.from(topicSel.options).some(o => o.value === prev)) topicSel.value = prev;
+}
+
+function renderTable() {
+  tbody.textContent = '';
+  items.forEach((item, idx) => {
+    const tr = document.createElement('tr');
+    tr.dataset.id = item.id || '';
+    tr.dataset.group = item.group || item.id || '';
+    tr.dataset.topic = item.topic || '';
+    tr.dataset.types = item.types || '';
+
+    const tdProb = document.createElement('td');
+    tdProb.textContent = item.problem || '';
+
+    const tdSol = document.createElement('td');
+    tdSol.textContent = item.solution || '';
+
+    const tdImg = document.createElement('td');
+    const link = document.createElement('a');
+    link.href = sessionObjectUrls.get(item.imagePath) || encodePath(item.imagePath);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = item.imageName || item.imagePath || '';
+    tdImg.appendChild(link);
+
+    if (adminUnlocked) {
+      const actions = document.createElement('div');
+      actions.className = 'row-actions';
+
+      const btnImg = document.createElement('button');
+      btnImg.type = 'button';
+      btnImg.className = 'btn-sm';
+      btnImg.textContent = 'Đổi ảnh';
+      btnImg.onclick = () => openItemModal('replace', idx);
+
+      const btnEdit = document.createElement('button');
+      btnEdit.type = 'button';
+      btnEdit.className = 'btn-sm';
+      btnEdit.textContent = 'Sửa';
+      btnEdit.onclick = () => openItemModal('edit', idx);
+
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.className = 'btn-sm btn-danger';
+      btnDel.textContent = 'Xóa';
+      btnDel.onclick = () => deleteItem(idx);
+
+      actions.append(btnImg, btnEdit, btnDel);
+      tdImg.appendChild(actions);
+    }
+
+    tr.append(tdProb, tdSol, tdImg);
+    tbody.appendChild(tr);
+  });
+  populateTopicOptions();
+  refresh();
+}
+
+function refresh() {
+  const keys = norm(q.value).split(' ').filter(Boolean);
+  const seen = new Set();
+  const clean = uniqueBtn.getAttribute('aria-pressed') === 'true';
+  let count = 0;
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  const textOf = r => norm(r.textContent + ' ' + (r.dataset.topic || '') + ' ' + (r.dataset.types || ''));
+  const selected = r => !topicSel.value || topicSel.value === r.dataset.topic || (topicSel.value.startsWith('nhom/') && (r.dataset.types || '').split(',').includes(topicSel.value.slice(5)));
+  const phrase = keys.join(' ');
+  const preferPhrase = keys.length > 1 && rows.some(r => selected(r) && textOf(r).includes(phrase));
+
+  rows.forEach(r => {
+    const id = r.dataset.group;
+    const content = textOf(r);
+    const matchText = keys.length === 0 || (preferPhrase ? content.includes(phrase) : keys.every(k => content.includes(k)));
+    const show = selected(r) && matchText && !(clean && seen.has(id));
+    r.hidden = !show;
+    if (show) { seen.add(id); count++; }
+  });
+
+  $('output').textContent = count + ' / ' + rows.length + ' ảnh';
+  $('#empty').hidden = count !== 0;
+  const missing = {
+    'Feedback page hãng': 'Cần ảnh đánh giá hoặc bình luận trên fanpage. Ảnh 02 là tin nhắn Zalo.',
+    'Trượt đĩa đệm': 'Ảnh 24 chỉ nêu đau lưng khi mang vác. Cần ảnh có nhắc rõ trượt đĩa đệm.'
+  };
+  $('#empty').textContent = missing[topicSel.value.slice(5)] || 'Không tìm thấy phản hồi phù hợp. Hãy thử từ khóa khác hoặc đặt lại bộ lọc.';
+}
+
+q.addEventListener('input', refresh);
+topicSel.addEventListener('change', refresh);
+uniqueBtn.onclick = () => {
+  uniqueBtn.setAttribute('aria-pressed', String(uniqueBtn.getAttribute('aria-pressed') !== 'true'));
+  refresh();
+};
+$('#reset').onclick = () => {
+  q.value = '';
+  topicSel.value = '';
+  uniqueBtn.setAttribute('aria-pressed', 'false');
+  refresh();
+  q.focus();
+};
+
+async function ghFetch(path, options = {}, tokenOverride) {
+  const token = tokenOverride ?? getToken();
+  const headers = Object.assign({
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  }, options.headers || {});
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch('https://api.github.com' + path, Object.assign({}, options, { headers, cache: 'no-store' }));
+  if (!res.ok) {
+    let detail = res.status + ' ' + res.statusText;
+    try { const j = await res.json(); if (j.message) detail = j.message; } catch (_) {}
+    throw new Error(detail);
+  }
+  return res;
+}
+
+function bytesToBase64(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function textToBase64(str) {
+  return bytesToBase64(new TextEncoder().encode(str));
+}
+
+function parseDataJs(raw) {
+  const jsonText = raw.replace(/^\s*window\.ROWANTO_FEEDBACKS\s*=\s*/, '').replace(/;\s*$/, '');
+  const parsed = JSON.parse(jsonText);
+  return Array.isArray(parsed) ? parsed : null;
+}
+
+async function fetchLatestDataFromGitHub() {
+  const res = await ghFetch(`/repos/${GH_OWNER}/${GH_REPO}/contents/data.js?ref=${GH_BRANCH}&t=${Date.now()}`, {
+    headers: { 'Accept': 'application/vnd.github.raw' }
+  });
+  const parsed = parseDataJs(await res.text());
+  if (parsed) {
+    items = parsed;
+    renderTable();
+  }
+}
+
+async function commitToGitHub({ upserts = [], deletes = [], message }) {
+  const refRes = await ghFetch(`/repos/${GH_OWNER}/${GH_REPO}/git/ref/heads/${GH_BRANCH}`);
+  const refData = await refRes.json();
+  const latestCommitSha = refData.object.sha;
+
+  const commitRes = await ghFetch(`/repos/${GH_OWNER}/${GH_REPO}/git/commits/${latestCommitSha}`);
+  const commitData = await commitRes.json();
+  const baseTreeSha = commitData.tree.sha;
+
+  const tree = [];
+  for (const file of upserts) {
+    const blobRes = await ghFetch(`/repos/${GH_OWNER}/${GH_REPO}/git/blobs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: file.base64, encoding: 'base64' })
+    });
+    const blob = await blobRes.json();
+    tree.push({ path: file.path, mode: '100644', type: 'blob', sha: blob.sha });
+  }
+  for (const delPath of deletes) {
+    tree.push({ path: delPath, mode: '100644', type: 'blob', sha: null });
+  }
+
+  const treeRes = await ghFetch(`/repos/${GH_OWNER}/${GH_REPO}/git/trees`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ base_tree: baseTreeSha, tree })
+  });
+  const newTree = await treeRes.json();
+
+  const newCommitRes = await ghFetch(`/repos/${GH_OWNER}/${GH_REPO}/git/commits`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, tree: newTree.sha, parents: [latestCommitSha] })
+  });
+  const newCommit = await newCommitRes.json();
+
+  await ghFetch(`/repos/${GH_OWNER}/${GH_REPO}/git/refs/heads/${GH_BRANCH}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sha: newCommit.sha })
+  });
+  return newCommit.sha;
+}
+
+function setAdminState(unlocked) {
+  adminUnlocked = unlocked;
+  addBtn.hidden = !unlocked;
+  adminBtn.textContent = unlocked ? 'Quản trị (đã mở)' : 'Quản trị';
+  $('#logout-btn').hidden = !unlocked;
+  renderTable();
+}
+
+async function verifyToken(token, silent = false) {
+  if (!token) return false;
+  try {
+    const res = await ghFetch(`/repos/${GH_OWNER}/${GH_REPO}`, {}, token);
+    const repo = await res.json();
+    if (!repo.permissions || !repo.permissions.push) {
+      throw new Error('Token không có quyền ghi (push) vào repository này.');
+    }
+    localStorage.setItem(TOKEN_KEY, token);
+    setAdminState(true);
+    try { await fetchLatestDataFromGitHub(); } catch (_) {}
+    return true;
+  } catch (err) {
+    if (!silent) {
+      $('#auth-status').textContent = 'Lỗi: ' + err.message;
+      $('#auth-status').classList.add('err');
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+      setAdminState(false);
+    }
+    return false;
+  }
+}
+
+adminBtn.onclick = () => {
+  $('#gh-token').value = getToken();
+  $('#auth-status').textContent = adminUnlocked ? 'Đã kết nối quyền quản trị.' : '';
+  $('#auth-status').classList.remove('err');
+  $('#logout-btn').hidden = !adminUnlocked && !getToken();
+  authDialog.showModal();
+};
+$('#auth-close').onclick = () => authDialog.close();
+$('#logout-btn').onclick = () => {
+  localStorage.removeItem(TOKEN_KEY);
+  $('#gh-token').value = '';
+  $('#auth-status').textContent = 'Đã khóa và xóa token khỏi trình duyệt.';
+  $('#auth-status').classList.remove('err');
+  setAdminState(false);
+  authDialog.close();
+};
+$('#auth-form').onsubmit = async e => {
+  e.preventDefault();
+  const token = $('#gh-token').value.trim();
+  if (!token) return;
+  const btn = $('#auth-save');
+  btn.disabled = true;
+  $('#auth-status').textContent = 'Đang kiểm tra token với GitHub...';
+  $('#auth-status').classList.remove('err');
+  const ok = await verifyToken(token, false);
+  btn.disabled = false;
+  if (ok) {
+    authDialog.close();
+    showBanner('Đã mở khóa chế độ quản trị. Bạn có thể thêm feedback, đổi ảnh hoặc sửa nội dung.');
+  }
+};
+
+function nextId() {
+  const nums = items.map(i => parseInt(i.id, 10)).filter(n => !Number.isNaN(n));
+  const max = nums.length ? Math.max(...nums) : 0;
+  return String(max + 1).padStart(2, '0');
+}
+
+function splitFolderAndName(imagePath) {
+  const parts = (imagePath || '').split('/');
+  if (parts.length >= 2) {
+    return { folder: parts.slice(0, -1).join('/'), name: parts[parts.length - 1] };
+  }
+  return { folder: 'Anh/11 - Phản hồi khác', name: imagePath || '' };
+}
+
+function buildSuggestedImageName(id, rawName, convertToWebp) {
+  let clean = (rawName || 'feedback.webp').trim().replace(/[\\/:*?"<>|]/g, '-');
+  if (convertToWebp) clean = clean.replace(/\.[^.]+$/, '') + '.webp';
+  if (id && !/^\d+\s*-\s*/.test(clean)) clean = `${id} - ${clean}`;
+  return clean;
+}
+
+async function prepareImageFile(file, convertToWebp) {
+  if (convertToWebp && file.type !== 'image/webp') {
+    try {
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      canvas.getContext('2d').drawImage(bitmap, 0, 0);
+      bitmap.close();
+      const webpBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.9));
+      if (webpBlob && webpBlob.type === 'image/webp') {
+        const bytes = new Uint8Array(await webpBlob.arrayBuffer());
+        return { base64: bytesToBase64(bytes), size: webpBlob.size, extChanged: true, blob: webpBlob };
+      }
+    } catch (_) {}
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  return { base64: bytesToBase64(bytes), size: file.size, extChanged: false, blob: file };
+}
+
+function openItemModal(mode, idx = -1) {
+  currentMode = mode;
+  editingIndex = idx;
+  $('#item-status').textContent = '';
+  $('#item-status').classList.remove('err');
+  $('#f-file').value = '';
+
+  const checks = $('#f-types').querySelectorAll('input[type=checkbox]');
+  checks.forEach(c => { c.checked = false; });
+
+  if (mode === 'add') {
+    const id = nextId();
+    $('#item-title').textContent = 'Thêm feedback mới';
+    $('#f-file-label').textContent = 'Chọn ảnh feedback mới (bắt buộc)';
+    $('#f-id').value = id;
+    $('#f-group').value = id;
+    $('#f-topic').value = 'Dùng tại nhà';
+    $('#f-folder').value = 'Anh/11 - Phản hồi khác';
+    $('#f-problem').value = '';
+    $('#f-solution').value = '';
+    $('#f-imagename').value = '';
+    $('#f-preview-box').hidden = true;
+  } else {
+    const item = items[idx];
+    editingOriginalId = item.id || '';
+    editingOriginalPath = item.imagePath || '';
+    const { folder, name } = splitFolderAndName(item.imagePath);
+    $('#item-title').textContent = mode === 'replace' ? `Cập nhật ảnh mới (#${item.id})` : `Sửa feedback (#${item.id})`;
+    $('#f-file-label').textContent = mode === 'replace' ? 'Chọn ảnh mới để thay thế (bắt buộc)' : 'Chọn ảnh mới nếu muốn thay (không chọn = giữ ảnh cũ)';
+    $('#f-id').value = item.id || '';
+    $('#f-group').value = item.group || item.id || '';
+    $('#f-topic').value = item.topic || '';
+    if (Array.from($('#f-folder').options).some(o => o.value === folder)) $('#f-folder').value = folder;
+    $('#f-problem').value = item.problem || '';
+    $('#f-solution').value = item.solution || '';
+    $('#f-imagename').value = item.imageName || name;
+    const typeSet = new Set((item.types || '').split(',').map(s => s.trim()).filter(Boolean));
+    checks.forEach(c => { c.checked = typeSet.has(c.value); });
+    $('#f-preview-img').src = sessionObjectUrls.get(item.imagePath) || encodePath(item.imagePath);
+    $('#f-preview-info').textContent = 'Ảnh hiện tại: ' + item.imagePath;
+    $('#f-preview-box').hidden = false;
+  }
+  itemDialog.showModal();
+  if (mode === 'replace') $('#f-file').focus();
+}
+
+addBtn.onclick = () => openItemModal('add');
+$('#item-close').onclick = () => itemDialog.close();
+$('#item-cancel').onclick = () => itemDialog.close();
+
+function updatePreviewFromInput() {
+  const file = $('#f-file').files[0];
+  if (!file) return;
+  const convert = $('#f-webp').checked;
+  const id = $('#f-id').value.trim();
+  $('#f-imagename').value = buildSuggestedImageName(id, file.name, convert);
+  const url = URL.createObjectURL(file);
+  $('#f-preview-img').src = url;
+  $('#f-preview-info').textContent = `Ảnh mới: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+  $('#f-preview-box').hidden = false;
+}
+$('#f-file').addEventListener('change', updatePreviewFromInput);
+$('#f-webp').addEventListener('change', updatePreviewFromInput);
+
+$('#item-form').onsubmit = async e => {
+  e.preventDefault();
+  const statusEl = $('#item-status');
+  const saveBtn = $('#item-save');
+  const file = $('#f-file').files[0];
+
+  if ((currentMode === 'add' || currentMode === 'replace') && !file) {
+    statusEl.textContent = 'Vui lòng chọn file ảnh mới trước khi lưu.';
+    statusEl.classList.add('err');
+    return;
+  }
+
+  const id = $('#f-id').value.trim();
+  const group = $('#f-group').value.trim() || id;
+  const topic = $('#f-topic').value.trim();
+  const folder = $('#f-folder').value;
+  const imageName = $('#f-imagename').value.trim();
+  const problem = $('#f-problem').value.trim();
+  const solution = $('#f-solution').value.trim();
+  const types = Array.from($('#f-types').querySelectorAll('input:checked')).map(c => c.value).join(',');
+  const imagePath = `${folder}/${imageName}`;
+
+  saveBtn.disabled = true;
+  statusEl.classList.remove('err');
+
+  try {
+    statusEl.textContent = 'Đang đồng bộ dữ liệu mới nhất từ GitHub...';
+    await fetchLatestDataFromGitHub();
+
+    const upserts = [];
+    const deletes = [];
+    let commitMsg = '';
+
+    if (file) {
+      statusEl.textContent = 'Đang xử lý ảnh...';
+      const prepared = await prepareImageFile(file, $('#f-webp').checked);
+      upserts.push({ path: imagePath, base64: prepared.base64 });
+      sessionObjectUrls.set(imagePath, URL.createObjectURL(prepared.blob));
+    }
+
+    if (currentMode === 'add') {
+      items.push({ id, group, topic, types, problem, solution, imagePath, imageName });
+      commitMsg = `Add feedback ${id}: ${imageName}`;
+    } else {
+      const targetIdx = items.findIndex(it => it.id === editingOriginalId && it.imagePath === editingOriginalPath);
+      const fallbackIdx = targetIdx !== -1 ? targetIdx : items.findIndex(it => it.id === editingOriginalId);
+      const idx = fallbackIdx !== -1 ? fallbackIdx : editingIndex;
+      const oldItem = items[idx];
+      if (!oldItem) throw new Error('Không tìm thấy dòng cần cập nhật trên bản mới nhất.');
+      const finalPath = file ? imagePath : oldItem.imagePath;
+      if (!file && oldItem.imagePath !== imagePath) {
+        throw new Error('Không thể đổi tên/thư mục ảnh khi chưa chọn ảnh mới.');
+      }
+      if (file && oldItem.imagePath && oldItem.imagePath !== finalPath) {
+        const usedElsewhere = items.some((it, i) => i !== idx && it.imagePath === oldItem.imagePath);
+        if (!usedElsewhere) deletes.push(oldItem.imagePath);
+      }
+      items[idx] = { id, group, topic, types, problem, solution, imagePath: finalPath, imageName: file ? imageName : oldItem.imageName };
+      commitMsg = currentMode === 'replace' ? `Update image for feedback ${id}` : `Update feedback ${id}`;
+    }
+
+    const dataJs = 'window.ROWANTO_FEEDBACKS = ' + JSON.stringify(items, null, 4) + ';\n';
+    upserts.push({ path: 'data.js', base64: textToBase64(dataJs) });
+
+    statusEl.textContent = 'Đang đẩy lên GitHub...';
+    const commitSha = await commitToGitHub({ upserts, deletes, message: commitMsg });
+
+    renderTable();
+    itemDialog.close();
+    showBanner(`Đã lưu và đẩy lên GitHub thành công (commit ${commitSha.slice(0, 7)}). Trang công khai sẽ tự cập nhật sau ~30–60 giây.`);
+  } catch (err) {
+    statusEl.textContent = 'Lỗi: ' + err.message;
+    statusEl.classList.add('err');
+  } finally {
+    saveBtn.disabled = false;
+  }
+};
+
+async function deleteItem(idx) {
+  const item = items[idx];
+  if (!item) return;
+  if (!confirm(`Xóa dòng #${item.id} (${item.imageName}) khỏi trang và GitHub?`)) return;
+
+  try {
+    showBanner('Đang đồng bộ và xóa trên GitHub...');
+    await fetchLatestDataFromGitHub();
+    const realIdx = items.findIndex(it => it.id === item.id && it.imagePath === item.imagePath);
+    if (realIdx === -1) throw new Error('Không tìm thấy dòng cần xóa trên bản mới nhất.');
+    const removed = items.splice(realIdx, 1)[0];
+    const usedElsewhere = items.some(it => it.imagePath === removed.imagePath);
+    const deletes = (!usedElsewhere && removed.imagePath) ? [removed.imagePath] : [];
+    const dataJs = 'window.ROWANTO_FEEDBACKS = ' + JSON.stringify(items, null, 4) + ';\n';
+    const commitSha = await commitToGitHub({
+      upserts: [{ path: 'data.js', base64: textToBase64(dataJs) }],
+      deletes,
+      message: `Delete feedback ${removed.id}`
+    });
+    renderTable();
+    showBanner(`Đã xóa dòng #${removed.id} (commit ${commitSha.slice(0, 7)}). Trang công khai sẽ tự cập nhật sau ~30–60 giây.`);
+  } catch (err) {
+    showBanner('Lỗi khi xóa: ' + err.message, true);
+  }
+}
+
+async function refreshDataFromOrigin() {
+  if (!location.protocol.startsWith('http')) return;
+  try {
+    const res = await fetch('data.js?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const parsed = parseDataJs(await res.text());
+    if (parsed) {
+      items = parsed;
+      renderTable();
+    }
+  } catch (_) {}
+}
+
+renderTable();
+if (getToken()) {
+  verifyToken(getToken(), true);
+} else {
+  refreshDataFromOrigin();
+}
+</script>
+</body>
+</html>
