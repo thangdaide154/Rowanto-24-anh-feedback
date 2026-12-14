@@ -308,6 +308,7 @@ let editingOriginalPath = '';
 const sessionObjectUrls = new Map(); // imagePath -> blob URL for immediate preview before rebuild
 
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
+const displayImageName = name => (name || '').replace(/^\d+\s*-\s*/, '');
 const encodePath = p => (p || '').split('/').map(encodeURIComponent).join('/');
 const getToken = () => localStorage.getItem(TOKEN_KEY) || '';
 const getPin = () => localStorage.getItem(PIN_KEY) || '';
@@ -357,7 +358,7 @@ function renderTable() {
     link.href = sessionObjectUrls.get(item.imagePath) || encodePath(item.imagePath);
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = item.imageName || item.imagePath || '';
+    link.textContent = displayImageName(item.imageName || item.imagePath || '');
     tdImg.appendChild(link);
 
     if (adminUnlocked) {
@@ -399,7 +400,7 @@ function refresh() {
   const clean = uniqueBtn.getAttribute('aria-pressed') === 'true';
   let count = 0;
   const rows = Array.from(tbody.querySelectorAll('tr'));
-  const textOf = r => norm(r.textContent + ' ' + (r.dataset.topic || '') + ' ' + (r.dataset.types || ''));
+  const textOf = r => norm(r.textContent + ' ' + (r.dataset.id || '') + ' ' + (r.dataset.topic || '') + ' ' + (r.dataset.types || ''));
   const selected = r => !topicSel.value || topicSel.value === r.dataset.topic || (topicSel.value.startsWith('nhom/') && (r.dataset.types || '').split(',').includes(topicSel.value.slice(5)));
   const phrase = keys.join(' ');
   const preferPhrase = keys.length > 1 && rows.some(r => selected(r) && textOf(r).includes(phrase));
