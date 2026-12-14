@@ -8,15 +8,17 @@
 :root{--ink:#15364c;--blue:#08567b;--muted:#4a6879;--line:#d8e4ea;--tint:#e9f4f9;--alert:#8b420b;--danger:#a61b1b}
 *{box-sizing:border-box}
 body{margin:0;background:#f5f8fa;font:15px/1.52 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+.sticky-top{position:sticky;top:0;z-index:20;background:#f5f8fa}
 header{background:#14394f;color:#fff}
-header>div,main{width:min(1250px,94vw);margin:auto}
-header>div{padding:22px 0 24px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+header>div,.top-wrap,main{width:min(1250px,94vw);margin:auto}
+header>div{padding:18px 0 20px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
 header b{font-size:13px;letter-spacing:1.7px;color:#b7e8ff;display:block}
-h1{font-size:clamp(23px,3vw,33px);letter-spacing:-.7px;line-height:1.2;margin:10px 0 0}
+h1{font-size:clamp(23px,3vw,33px);letter-spacing:-.7px;line-height:1.2;margin:8px 0 0}
 .header-right{display:flex;align-items:center;gap:10px;margin-left:auto}
 .header-tag{color:#c9dfec;font-size:14px}
-main{padding:20px 0 50px}
-.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:0 0 14px}
+.top-wrap{padding:14px 0 12px}
+main{padding:0 0 50px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 input,select,button,textarea{font:inherit;border:1px solid #b6ccd9;background:#fff;color:var(--ink);border-radius:7px;padding:9px 12px}
 input[type=search]{min-width:200px;flex:1}
 textarea{width:100%;resize:vertical;min-height:76px;line-height:1.45}
@@ -36,7 +38,7 @@ output{font-size:14px;min-width:67px;text-align:right;color:var(--muted)}
 table{border-collapse:separate;border-spacing:0;width:100%;background:#fff;table-layout:fixed;border-radius:8px;border:1px solid var(--line);font-size:14px}
 th,td{text-align:left;vertical-align:top;padding:15px 17px;overflow-wrap:anywhere}
 td{border-bottom:1px solid var(--line)}
-th{position:sticky;top:0;background:#234e66;color:#fff;font-size:14px;padding:11px 17px;z-index:1}
+th{position:sticky;top:var(--sticky-h,158px);background:#234e66;color:#fff;font-size:14px;padding:11px 17px;z-index:10}
 th:first-child{border-radius:7px 0 0 0}
 th:last-child{border-radius:0 7px 0 0}
 tbody tr:last-child td{border-bottom:0}
@@ -66,7 +68,8 @@ dialog::backdrop{background:rgba(15,38,54,.5)}
 .progress-msg.err{color:var(--danger)}
 
 @media(max-width:780px){
-  header>div{padding:18px 0}
+  header>div{padding:12px 0 14px}
+  .top-wrap{padding:10px 0}
   .header-tag{font-size:12px}
   input[type=search]{width:100%;flex-basis:100%}
   select{flex:1}
@@ -88,6 +91,7 @@ dialog::backdrop{background:rgba(15,38,54,.5)}
 </style>
 </head>
 <body>
+<div class="sticky-top" id="sticky-top">
 <header>
   <div>
     <div>
@@ -101,7 +105,7 @@ dialog::backdrop{background:rgba(15,38,54,.5)}
   </div>
 </header>
 
-<main>
+<div class="top-wrap">
   <div id="sync-banner" class="status-banner" hidden>
     <span id="sync-text"></span>
     <button type="button" id="sync-close" class="btn-sm">Đóng</button>
@@ -127,6 +131,10 @@ dialog::backdrop{background:rgba(15,38,54,.5)}
     <button type="button" id="add-btn" class="btn-primary" hidden>+ Thêm feedback</button>
     <output aria-live="polite"></output>
   </section>
+</div>
+</div>
+
+<main>
 
   <table>
     <colgroup><col style="width:29%"><col style="width:42%"><col style="width:29%"></colgroup>
@@ -928,6 +936,17 @@ async function initBackend() {
     refreshDataFromOrigin();
   }
 }
+
+const stickyTopEl = $('#sticky-top');
+function syncStickyHeight() {
+  if (!stickyTopEl) return;
+  document.documentElement.style.setProperty('--sticky-h', Math.floor(stickyTopEl.getBoundingClientRect().height) + 'px');
+}
+if (typeof ResizeObserver !== 'undefined' && stickyTopEl) {
+  new ResizeObserver(syncStickyHeight).observe(stickyTopEl);
+}
+window.addEventListener('resize', syncStickyHeight);
+syncStickyHeight();
 
 initBackend();
 </script>
