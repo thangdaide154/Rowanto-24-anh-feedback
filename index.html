@@ -64,6 +64,8 @@ dialog::backdrop{background:rgba(15,38,54,.5)}
 .checks{display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#fbfdff}
 .checks label{display:flex;align-items:center;gap:6px;font-weight:400;font-size:13px;cursor:pointer}
 .checks input{width:auto;padding:0}
+.new-group-row{display:flex;gap:8px;margin-top:4px}
+.new-group-row input{flex:1;padding:7px 10px;font-size:13px}
 .preview-box{border:1px dashed #b6ccd9;border-radius:8px;padding:10px;background:#f8fbfd;text-align:center}
 .preview-box img{max-width:100%;max-height:220px;border-radius:6px;display:block;margin:0 auto 6px}
 .progress-msg{font-size:13px;color:var(--blue);font-weight:600;min-height:20px}
@@ -118,16 +120,6 @@ dialog::backdrop{background:rgba(15,38,54,.5)}
     <input type="search" id="query" placeholder="Tìm theo số ảnh, dòng máy hoặc từ khóa như văn phòng, lắp máy…" aria-label="Tìm phản hồi">
     <select id="topic" aria-label="Lọc theo chủ đề">
       <option value="">Tất cả phản hồi</option>
-      <option value="nhom/Đi massage tốn tiền">Đi massage tốn tiền</option>
-      <option value="nhom/Feedback page hãng">Feedback page hãng</option>
-      <option value="nhom/Gai cột sống">Gai cột sống</option>
-      <option value="nhom/Khách tỉnh lắp đặt">Khách tỉnh lắp đặt</option>
-      <option value="nhom/Lắp đặt oke">Lắp đặt</option>
-      <option value="nhom/Mới dùng chưa…">Mới dùng chưa…</option>
-      <option value="nhom/Phồng đĩa đệm">Phồng đĩa đệm</option>
-      <option value="nhom/Tặng bố mẹ">Tặng bố mẹ</option>
-      <option value="nhom/Thoát vị">Thoát vị</option>
-      <option value="nhom/Trượt đĩa đệm">Trượt đĩa đệm</option>
     </select>
     <button type="button" id="add-btn" class="btn-primary" hidden>+ Thêm feedback</button>
     <output aria-live="polite"></output>
@@ -186,63 +178,12 @@ dialog::backdrop{background:rgba(15,38,54,.5)}
       <button type="button" id="item-close" class="btn-sm">Đóng</button>
     </div>
     <div class="modal-body">
-      <div class="field-row">
-        <div class="field">
-          <label for="f-id">Số ảnh (ID)</label>
-          <input type="text" id="f-id" required placeholder="VD: 25">
-        </div>
-        <div class="field">
-          <label for="f-group">Mã cuộc trò chuyện (Group)</label>
-          <input type="text" id="f-group" required placeholder="Mặc định giống số ảnh">
-          <span class="hint">Nhập số ảnh cũ nếu đây là ảnh cùng 1 khách.</span>
-        </div>
-      </div>
-
-      <div class="field-row">
-        <div class="field">
-          <label for="f-topic">Chủ đề chính</label>
-          <input type="text" id="f-topic" list="topic-list" required placeholder="VD: Dùng tại nhà">
-          <datalist id="topic-list">
-            <option value="Dùng tại nhà"></option>
-            <option value="Chất lượng máy"></option>
-            <option value="Hỗ trợ sau mua"></option>
-            <option value="Cần hỗ trợ"></option>
-            <option value="Dùng kết hợp"></option>
-            <option value="Tư vấn trước khi dùng"></option>
-            <option value="Bản trùng"></option>
-          </datalist>
-        </div>
-        <div class="field">
-          <label for="f-folder">Thư mục lưu ảnh trong repo</label>
-          <select id="f-folder">
-            <option value="Anh/01 - Đi massage tốn tiền">01 - Đi massage tốn tiền</option>
-            <option value="Anh/02 - Feedback page hãng">02 - Feedback page hãng</option>
-            <option value="Anh/03 - Gai cột sống">03 - Gai cột sống</option>
-            <option value="Anh/04 - Khách tỉnh lắp đặt">04 - Khách tỉnh lắp đặt</option>
-            <option value="Anh/05 - Lắp đặt oke">05 - Lắp đặt oke</option>
-            <option value="Anh/06 - Mới dùng chưa quen (tạm xếp)">06 - Mới dùng chưa quen (tạm xếp)</option>
-            <option value="Anh/07 - Phồng đĩa đệm">07 - Phồng đĩa đệm</option>
-            <option value="Anh/08 - Tặng bố mẹ">08 - Tặng bố mẹ</option>
-            <option value="Anh/09 - Thoát vị">09 - Thoát vị</option>
-            <option value="Anh/10 - Trượt đĩa đệm">10 - Trượt đĩa đệm</option>
-            <option value="Anh/11 - Phản hồi khác" selected>11 - Phản hồi khác</option>
-          </select>
-        </div>
-      </div>
-
       <div class="field">
-        <label>Nhóm đối chiếu (chọn 0 hoặc nhiều nhóm)</label>
-        <div class="checks" id="f-types">
-          <label><input type="checkbox" value="Đi massage tốn tiền"> Đi massage tốn tiền</label>
-          <label><input type="checkbox" value="Feedback page hãng"> Feedback page hãng</label>
-          <label><input type="checkbox" value="Gai cột sống"> Gai cột sống</label>
-          <label><input type="checkbox" value="Khách tỉnh lắp đặt"> Khách tỉnh lắp đặt</label>
-          <label><input type="checkbox" value="Lắp đặt oke"> Lắp đặt oke</label>
-          <label><input type="checkbox" value="Mới dùng chưa…"> Mới dùng chưa…</label>
-          <label><input type="checkbox" value="Phồng đĩa đệm"> Phồng đĩa đệm</label>
-          <label><input type="checkbox" value="Tặng bố mẹ"> Tặng bố mẹ</label>
-          <label><input type="checkbox" value="Thoát vị"> Thoát vị</label>
-          <label><input type="checkbox" value="Trượt đĩa đệm"> Trượt đĩa đệm</label>
+        <label>Nhóm feedback (chọn 0 hoặc nhiều nhóm)</label>
+        <div class="checks" id="f-types"></div>
+        <div class="new-group-row">
+          <input type="text" id="f-new-group" placeholder="Nhập tên nhóm mới...">
+          <button type="button" id="f-add-group-btn" class="btn-sm">+ Thêm nhóm</button>
         </div>
       </div>
 
@@ -314,6 +255,23 @@ let currentMode = 'add'; // 'add' | 'edit' | 'replace'
 let editingIndex = -1;
 let editingOriginalId = '';
 let editingOriginalPath = '';
+let editingItemId = '';
+let editingItemGroup = '';
+let editingItemTopic = '';
+let editingItemFolder = 'Anh/11 - Phản hồi khác';
+const extraGroupNames = new Set();
+const BUILTIN_GROUPS = [
+  { value: 'Đi massage tốn tiền', label: 'Đi massage tốn tiền' },
+  { value: 'Feedback page hãng', label: 'Feedback page hãng' },
+  { value: 'Gai cột sống', label: 'Gai cột sống' },
+  { value: 'Khách tỉnh lắp đặt', label: 'Khách tỉnh lắp đặt' },
+  { value: 'Lắp đặt oke', label: 'Lắp đặt' },
+  { value: 'Mới dùng chưa…', label: 'Mới dùng chưa…' },
+  { value: 'Phồng đĩa đệm', label: 'Phồng đĩa đệm' },
+  { value: 'Tặng bố mẹ', label: 'Tặng bố mẹ' },
+  { value: 'Thoát vị', label: 'Thoát vị' },
+  { value: 'Trượt đĩa đệm', label: 'Trượt đĩa đệm' }
+];
 const sessionObjectUrls = new Map(); // imagePath -> blob URL for immediate preview before rebuild
 
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -336,6 +294,40 @@ function showBanner(msg, isErr = false) {
 }
 $('#sync-close').onclick = () => { syncBanner.hidden = true; };
 
+function getAllGroupEntries() {
+  const entries = BUILTIN_GROUPS.map(g => ({ value: g.value, label: g.label }));
+  const seen = new Set(entries.map(g => g.value));
+  items.forEach(it => {
+    (it.types || '').split(',').map(s => s.trim()).filter(Boolean).forEach(name => {
+      if (!seen.has(name)) {
+        seen.add(name);
+        entries.push({ value: name, label: name });
+      }
+    });
+  });
+  extraGroupNames.forEach(name => {
+    if (!seen.has(name)) {
+      seen.add(name);
+      entries.push({ value: name, label: name });
+    }
+  });
+  return entries;
+}
+
+function renderGroupCheckboxes(selectedSet) {
+  const box = $('#f-types');
+  box.textContent = '';
+  getAllGroupEntries().forEach(g => {
+    const lbl = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = g.value;
+    cb.checked = selectedSet.has(g.value);
+    lbl.append(cb, ' ' + g.label);
+    box.appendChild(lbl);
+  });
+}
+
 function countForOption(val) {
   if (!val) return items.length;
   if (val.startsWith('nhom/')) {
@@ -347,17 +339,20 @@ function countForOption(val) {
 
 function populateTopicOptions() {
   const prev = topicSel.value;
-  Array.from(topicSel.options).forEach(opt => {
-    if (opt.value && !opt.value.startsWith('nhom/')) opt.remove();
+  topicSel.textContent = '';
+  topicSel.add(new Option(`Tất cả phản hồi (${items.length})`, ''));
+
+  const groupLabels = new Set();
+  getAllGroupEntries().forEach(g => {
+    groupLabels.add(g.label.toLowerCase());
+    topicSel.add(new Option(`${g.label} (${countForOption('nhom/' + g.value)})`, 'nhom/' + g.value));
   });
+
   for (const title of new Set(items.map(r => r.topic).filter(Boolean))) {
-    topicSel.add(new Option(title, title));
+    if (!groupLabels.has(title.toLowerCase())) {
+      topicSel.add(new Option(`${title} (${countForOption(title)})`, title));
+    }
   }
-  Array.from(topicSel.options).forEach(opt => {
-    const base = opt.dataset.label || opt.textContent;
-    opt.dataset.label = base;
-    opt.textContent = `${base} (${countForOption(opt.value)})`;
-  });
   if (Array.from(topicSel.options).some(o => o.value === prev)) topicSel.value = prev;
 }
 
@@ -708,45 +703,69 @@ function openItemModal(mode, idx = -1) {
   $('#item-status').textContent = '';
   $('#item-status').classList.remove('err');
   $('#f-file').value = '';
-
-  const checks = $('#f-types').querySelectorAll('input[type=checkbox]');
-  checks.forEach(c => { c.checked = false; });
+  $('#f-new-group').value = '';
 
   if (mode === 'add') {
-    const id = nextId();
+    editingOriginalId = '';
+    editingOriginalPath = '';
+    editingItemId = nextId();
+    editingItemGroup = editingItemId;
+    editingItemTopic = '';
+    editingItemFolder = 'Anh/11 - Phản hồi khác';
     $('#item-title').textContent = 'Thêm feedback mới';
     $('#f-file-label').textContent = 'Chọn ảnh feedback mới (bắt buộc)';
-    $('#f-id').value = id;
-    $('#f-group').value = id;
-    $('#f-topic').value = 'Dùng tại nhà';
-    $('#f-folder').value = 'Anh/11 - Phản hồi khác';
     $('#f-problem').value = '';
     $('#f-solution').value = '';
     $('#f-imagename').value = '';
     $('#f-preview-box').hidden = true;
+    renderGroupCheckboxes(new Set());
   } else {
     const item = items[idx];
     editingOriginalId = item.id || '';
     editingOriginalPath = item.imagePath || '';
     const { folder, name } = splitFolderAndName(item.imagePath);
-    $('#item-title').textContent = mode === 'replace' ? `Cập nhật ảnh mới (#${item.id})` : `Sửa feedback (#${item.id})`;
+    editingItemId = item.id || nextId();
+    editingItemGroup = item.group || editingItemId;
+    editingItemTopic = item.topic || '';
+    editingItemFolder = folder;
+    $('#item-title').textContent = mode === 'replace' ? 'Cập nhật ảnh mới' : 'Sửa feedback';
     $('#f-file-label').textContent = mode === 'replace' ? 'Chọn ảnh mới để thay thế (bắt buộc)' : 'Chọn ảnh mới nếu muốn thay (không chọn = giữ ảnh cũ)';
-    $('#f-id').value = item.id || '';
-    $('#f-group').value = item.group || item.id || '';
-    $('#f-topic').value = item.topic || '';
-    if (Array.from($('#f-folder').options).some(o => o.value === folder)) $('#f-folder').value = folder;
     $('#f-problem').value = item.problem || '';
     $('#f-solution').value = item.solution || '';
     $('#f-imagename').value = item.imageName || name;
     const typeSet = new Set((item.types || '').split(',').map(s => s.trim()).filter(Boolean));
-    checks.forEach(c => { c.checked = typeSet.has(c.value); });
+    renderGroupCheckboxes(typeSet);
     $('#f-preview-img').src = sessionObjectUrls.get(item.imagePath) || encodePath(item.imagePath);
-    $('#f-preview-info').textContent = 'Ảnh hiện tại: ' + item.imagePath;
+    $('#f-preview-info').textContent = 'Ảnh hiện tại: ' + displayImageName(item.imageName || item.imagePath);
     $('#f-preview-box').hidden = false;
   }
   itemDialog.showModal();
   if (mode === 'replace') $('#f-file').focus();
 }
+
+function addCustomGroup() {
+  const input = $('#f-new-group');
+  const rawName = input.value.trim().replace(/,/g, ' ');
+  if (!rawName) return;
+  const selected = new Set(Array.from($('#f-types').querySelectorAll('input:checked')).map(c => c.value));
+  const match = getAllGroupEntries().find(g => g.value.toLowerCase() === rawName.toLowerCase() || g.label.toLowerCase() === rawName.toLowerCase());
+  if (match) {
+    selected.add(match.value);
+  } else {
+    extraGroupNames.add(rawName);
+    selected.add(rawName);
+  }
+  renderGroupCheckboxes(selected);
+  input.value = '';
+  input.focus();
+}
+$('#f-add-group-btn').onclick = addCustomGroup;
+$('#f-new-group').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    addCustomGroup();
+  }
+});
 
 addBtn.onclick = () => openItemModal('add');
 $('#item-close').onclick = () => itemDialog.close();
@@ -756,8 +775,7 @@ function updatePreviewFromInput() {
   const file = $('#f-file').files[0];
   if (!file) return;
   const convert = $('#f-webp').checked;
-  const id = $('#f-id').value.trim();
-  $('#f-imagename').value = buildSuggestedImageName(id, file.name, convert);
+  $('#f-imagename').value = buildSuggestedImageName(editingItemId, file.name, convert);
   const url = URL.createObjectURL(file);
   $('#f-preview-img').src = url;
   $('#f-preview-info').textContent = `Ảnh mới: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
@@ -778,10 +796,10 @@ $('#item-form').onsubmit = async e => {
     return;
   }
 
-  const id = $('#f-id').value.trim();
-  const group = $('#f-group').value.trim() || id;
-  const topic = $('#f-topic').value.trim();
-  const folder = $('#f-folder').value;
+  const id = editingItemId || nextId();
+  const group = editingItemGroup || id;
+  const topic = editingItemTopic;
+  const folder = editingItemFolder || 'Anh/11 - Phản hồi khác';
   const imageName = $('#f-imagename').value.trim();
   const problem = $('#f-problem').value.trim();
   const solution = $('#f-solution').value.trim();
