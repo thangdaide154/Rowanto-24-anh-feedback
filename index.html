@@ -281,9 +281,9 @@ const GH_REPO = 'Rowanto-24-anh-feedback';
 const GH_BRANCH = 'main';
 const TOKEN_KEY = 'rowanto_gh_token';
 const PIN_KEY = 'rowanto_admin_pin';
-// Nếu bạn vẫn mở qua link github.io và muốn dùng chung backend Vercel,
-// hãy điền URL Vercel vào đây (VD: 'https://rowanto-24-anh-feedback.vercel.app/api/feedback')
-const VERCEL_API_URL = '';
+// Nếu bạn vẫn mở qua link github.io và muốn dùng chung backend Netlify/Vercel,
+// hãy điền URL vào đây (VD: 'https://rowanto-feedback.netlify.app/api/feedback')
+const PROXY_API_URL = '';
 
 const $ = s => document.querySelector(s);
 const q = $('#query');
@@ -313,7 +313,7 @@ const encodePath = p => (p || '').split('/').map(encodeURIComponent).join('/');
 const getToken = () => localStorage.getItem(TOKEN_KEY) || '';
 const getPin = () => localStorage.getItem(PIN_KEY) || '';
 function getApiUrl() {
-  if (VERCEL_API_URL) return VERCEL_API_URL;
+  if (PROXY_API_URL) return PROXY_API_URL;
   if (location.protocol.startsWith('http') && !location.hostname.endsWith('github.io')) {
     return '/api/feedback';
   }
@@ -791,7 +791,7 @@ $('#item-form').onsubmit = async e => {
 
     let commitSha = '';
     if (proxyAvailable) {
-      statusEl.textContent = 'Đang lưu và đẩy lên GitHub qua Vercel...';
+      statusEl.textContent = 'Đang lưu và đẩy lên GitHub...';
       const result = await callProxy({
         action: currentMode,
         item: { id, group, topic, types, problem, solution, imagePath, imageName },
@@ -917,7 +917,7 @@ async function initBackend() {
         return;
       }
       if (res.status === 503 && data && data.unconfigured) {
-        showBanner('Vercel đang thiếu biến môi trường GITHUB_TOKEN (vào Vercel Project → Settings → Environment Variables để thêm).', true);
+        showBanner('Site đang thiếu biến môi trường GITHUB_TOKEN (vào Netlify → Site configuration → Environment variables để thêm).', true);
       }
     } catch (_) {}
   }

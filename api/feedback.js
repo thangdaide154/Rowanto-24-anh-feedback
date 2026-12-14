@@ -107,7 +107,7 @@ async function commitToGitHub(token, { upserts = [], deletes = [], message }) {
 
 async function readBody(req) {
   if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') return JSON.parse(req.body);
+  if (typeof req.body === 'string') return req.body ? JSON.parse(req.body) : {};
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
   const raw = Buffer.concat(chunks).toString('utf8');
@@ -127,7 +127,7 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 503, {
       ok: false,
       unconfigured: true,
-      error: 'Chưa cấu hình biến môi trường GITHUB_TOKEN trên Vercel.'
+      error: 'Chưa cấu hình biến môi trường GITHUB_TOKEN trên máy chủ (Netlify/Vercel).'
     });
   }
 
