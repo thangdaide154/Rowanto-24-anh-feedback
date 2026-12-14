@@ -280,6 +280,10 @@ const GH_OWNER = 'thangdaide154';
 const GH_REPO = 'Rowanto-24-anh-feedback';
 const GH_BRANCH = 'main';
 const TOKEN_KEY = 'rowanto_gh_token';
+const PIN_KEY = 'rowanto_admin_pin';
+// Nếu bạn vẫn mở qua link github.io và muốn dùng chung backend Vercel,
+// hãy điền URL Vercel vào đây (VD: 'https://rowanto-24-anh-feedback.vercel.app/api/feedback')
+const VERCEL_API_URL = '';
 
 const $ = s => document.querySelector(s);
 const q = $('#query');
@@ -296,15 +300,25 @@ const itemDialog = $('#item-dialog');
 
 let items = Array.isArray(window.ROWANTO_FEEDBACKS) ? window.ROWANTO_FEEDBACKS.slice() : [];
 let adminUnlocked = false;
+let proxyAvailable = false;
+let proxyRequiresPin = false;
 let currentMode = 'add'; // 'add' | 'edit' | 'replace'
 let editingIndex = -1;
 let editingOriginalId = '';
 let editingOriginalPath = '';
-const sessionObjectUrls = new Map(); // imagePath -> blob URL for immediate preview before Pages rebuild
+const sessionObjectUrls = new Map(); // imagePath -> blob URL for immediate preview before rebuild
 
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
 const encodePath = p => (p || '').split('/').map(encodeURIComponent).join('/');
 const getToken = () => localStorage.getItem(TOKEN_KEY) || '';
+const getPin = () => localStorage.getItem(PIN_KEY) || '';
+function getApiUrl() {
+  if (VERCEL_API_URL) return VERCEL_API_URL;
+  if (location.protocol.startsWith('http') && !location.hostname.endsWith('github.io')) {
+    return '/api/feedback';
+  }
+  return '';
+}
 
 function showBanner(msg, isErr = false) {
   syncText.textContent = msg;
@@ -517,9 +531,50 @@ async function commitToGitHub({ upserts = [], deletes = [], message }) {
 function setAdminState(unlocked) {
   adminUnlocked = unlocked;
   addBtn.hidden = !unlocked;
-  adminBtn.textContent = unlocked ? 'Quản trị (đã mở)' : 'Quản trị';
+  if (proxyAvailable) {
+    adminBtn.hidden = !proxyRequiresPin;
+    adminBtn.textContent = getPin() ? 'Đổi mã PIN' : 'Nhập mã PIN';
+  } else {
+    adminBtn.hidden = false;
+    adminBtn.textContent = unlocked ? 'Quản trị (đã mở)' : 'Quản trị';
+  }
   $('#logout-btn').hidden = !unlocked;
   renderTable();
+}
+
+function ensurePinIfRequired() {
+  if (!proxyRequiresPin) return '';
+  let pin = getPin();
+  if (!pin) {
+    pin = prompt('Nhập mã PIN quản trị của shop để lưu thay đổi:') || '';
+    pin = pin.trim();
+    if (!pin) throw new Error('Đã hủy do chưa nhập mã PIN.');
+    localStorage.setItem(PIN_KEY, pin);
+    setAdminState(true);
+  }
+  return pin;
+}
+
+async function callProxy(payload) {
+  const apiUrl = getApiUrl();
+  const headers = { 'Content-Type': 'application/json' };
+  const pin = ensurePinIfRequired();
+  if (pin) headers['X-Admin-Pin'] = pin;
+
+  const res = await fetch(apiUrl, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    localStorage.removeItem(PIN_KEY);
+    setAdminState(true);
+  }
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || ('Lỗi máy chủ (' + res.status + ')'));
+  }
+  return data;
 }
 
 async function verifyToken(token, silent = false) {
@@ -547,6 +602,14 @@ async function verifyToken(token, silent = false) {
 }
 
 adminBtn.onclick = () => {
+  if (proxyAvailable && proxyRequiresPin) {
+    const entered = prompt('Nhập mã PIN quản trị (để trống để xóa PIN đã lưu):', getPin());
+    if (entered === null) return;
+    if (entered.trim()) localStorage.setItem(PIN_KEY, entered.trim());
+    else localStorage.removeItem(PIN_KEY);
+    setAdminState(true);
+    return;
+  }
   $('#gh-token').value = getToken();
   $('#auth-status').textContent = adminUnlocked ? 'Đã kết nối quyền quản trị.' : '';
   $('#auth-status').classList.remove('err');
@@ -600,18 +663,24 @@ function buildSuggestedImageName(id, rawName, convertToWebp) {
 }
 
 async function prepareImageFile(file, convertToWebp) {
-  if (convertToWebp && file.type !== 'image/webp') {
+  if (convertToWebp) {
     try {
       const bitmap = await createImageBitmap(file);
-      const canvas = document.createElement('canvas');
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
-      canvas.getContext('2d').drawImage(bitmap, 0, 0);
-      bitmap.close();
-      const webpBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.9));
-      if (webpBlob && webpBlob.type === 'image/webp') {
-        const bytes = new Uint8Array(await webpBlob.arrayBuffer());
-        return { base64: bytesToBase64(bytes), size: webpBlob.size, extChanged: true, blob: webpBlob };
+      const maxDim = 1800;
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      if (file.type !== 'image/webp' || scale < 1 || file.size > 2 * 1024 * 1024) {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        const webpBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.88));
+        if (webpBlob && webpBlob.type === 'image/webp') {
+          const bytes = new Uint8Array(await webpBlob.arrayBuffer());
+          return { base64: bytesToBase64(bytes), size: webpBlob.size, extChanged: true, blob: webpBlob };
+        }
+      } else {
+        bitmap.close();
       }
     } catch (_) {}
   }
@@ -709,50 +778,72 @@ $('#item-form').onsubmit = async e => {
   statusEl.classList.remove('err');
 
   try {
-    statusEl.textContent = 'Đang đồng bộ dữ liệu mới nhất từ GitHub...';
-    await fetchLatestDataFromGitHub();
-
-    const upserts = [];
-    const deletes = [];
-    let commitMsg = '';
-
+    let imageBase64 = '';
     if (file) {
       statusEl.textContent = 'Đang xử lý ảnh...';
       const prepared = await prepareImageFile(file, $('#f-webp').checked);
-      upserts.push({ path: imagePath, base64: prepared.base64 });
+      if (proxyAvailable && prepared.size > 3.2 * 1024 * 1024) {
+        throw new Error('Ảnh quá lớn (> 3.2 MB). Hãy bật tùy chọn nén sang .webp hoặc chọn ảnh nhẹ hơn.');
+      }
+      imageBase64 = prepared.base64;
       sessionObjectUrls.set(imagePath, URL.createObjectURL(prepared.blob));
     }
 
-    if (currentMode === 'add') {
-      items.push({ id, group, topic, types, problem, solution, imagePath, imageName });
-      commitMsg = `Add feedback ${id}: ${imageName}`;
+    let commitSha = '';
+    if (proxyAvailable) {
+      statusEl.textContent = 'Đang lưu và đẩy lên GitHub qua Vercel...';
+      const result = await callProxy({
+        action: currentMode,
+        item: { id, group, topic, types, problem, solution, imagePath, imageName },
+        originalId: editingOriginalId,
+        originalPath: editingOriginalPath,
+        imageBase64
+      });
+      if (Array.isArray(result.items)) items = result.items;
+      commitSha = result.commitSha || '';
     } else {
-      const targetIdx = items.findIndex(it => it.id === editingOriginalId && it.imagePath === editingOriginalPath);
-      const fallbackIdx = targetIdx !== -1 ? targetIdx : items.findIndex(it => it.id === editingOriginalId);
-      const idx = fallbackIdx !== -1 ? fallbackIdx : editingIndex;
-      const oldItem = items[idx];
-      if (!oldItem) throw new Error('Không tìm thấy dòng cần cập nhật trên bản mới nhất.');
-      const finalPath = file ? imagePath : oldItem.imagePath;
-      if (!file && oldItem.imagePath !== imagePath) {
-        throw new Error('Không thể đổi tên/thư mục ảnh khi chưa chọn ảnh mới.');
+      statusEl.textContent = 'Đang đồng bộ dữ liệu mới nhất từ GitHub...';
+      await fetchLatestDataFromGitHub();
+
+      const upserts = [];
+      const deletes = [];
+      let commitMsg = '';
+
+      if (imageBase64) {
+        upserts.push({ path: imagePath, base64: imageBase64 });
       }
-      if (file && oldItem.imagePath && oldItem.imagePath !== finalPath) {
-        const usedElsewhere = items.some((it, i) => i !== idx && it.imagePath === oldItem.imagePath);
-        if (!usedElsewhere) deletes.push(oldItem.imagePath);
+
+      if (currentMode === 'add') {
+        items.push({ id, group, topic, types, problem, solution, imagePath, imageName });
+        commitMsg = `Add feedback ${id}: ${imageName}`;
+      } else {
+        const targetIdx = items.findIndex(it => it.id === editingOriginalId && it.imagePath === editingOriginalPath);
+        const fallbackIdx = targetIdx !== -1 ? targetIdx : items.findIndex(it => it.id === editingOriginalId);
+        const idx = fallbackIdx !== -1 ? fallbackIdx : editingIndex;
+        const oldItem = items[idx];
+        if (!oldItem) throw new Error('Không tìm thấy dòng cần cập nhật trên bản mới nhất.');
+        const finalPath = file ? imagePath : oldItem.imagePath;
+        if (!file && oldItem.imagePath !== imagePath) {
+          throw new Error('Không thể đổi tên/thư mục ảnh khi chưa chọn ảnh mới.');
+        }
+        if (file && oldItem.imagePath && oldItem.imagePath !== finalPath) {
+          const usedElsewhere = items.some((it, i) => i !== idx && it.imagePath === oldItem.imagePath);
+          if (!usedElsewhere) deletes.push(oldItem.imagePath);
+        }
+        items[idx] = { id, group, topic, types, problem, solution, imagePath: finalPath, imageName: file ? imageName : oldItem.imageName };
+        commitMsg = currentMode === 'replace' ? `Update image for feedback ${id}` : `Update feedback ${id}`;
       }
-      items[idx] = { id, group, topic, types, problem, solution, imagePath: finalPath, imageName: file ? imageName : oldItem.imageName };
-      commitMsg = currentMode === 'replace' ? `Update image for feedback ${id}` : `Update feedback ${id}`;
+
+      const dataJs = 'window.ROWANTO_FEEDBACKS = ' + JSON.stringify(items, null, 4) + ';\n';
+      upserts.push({ path: 'data.js', base64: textToBase64(dataJs) });
+
+      statusEl.textContent = 'Đang đẩy lên GitHub...';
+      commitSha = await commitToGitHub({ upserts, deletes, message: commitMsg });
     }
-
-    const dataJs = 'window.ROWANTO_FEEDBACKS = ' + JSON.stringify(items, null, 4) + ';\n';
-    upserts.push({ path: 'data.js', base64: textToBase64(dataJs) });
-
-    statusEl.textContent = 'Đang đẩy lên GitHub...';
-    const commitSha = await commitToGitHub({ upserts, deletes, message: commitMsg });
 
     renderTable();
     itemDialog.close();
-    showBanner(`Đã lưu và đẩy lên GitHub thành công (commit ${commitSha.slice(0, 7)}). Trang công khai sẽ tự cập nhật sau ~30–60 giây.`);
+    showBanner(`Đã lưu và đẩy lên GitHub thành công${commitSha ? ' (commit ' + commitSha.slice(0, 7) + ')' : ''}. Bản cập nhật công khai sẽ đồng bộ sau ~15–60 giây.`);
   } catch (err) {
     statusEl.textContent = 'Lỗi: ' + err.message;
     statusEl.classList.add('err');
@@ -767,21 +858,32 @@ async function deleteItem(idx) {
   if (!confirm(`Xóa dòng #${item.id} (${item.imageName}) khỏi trang và GitHub?`)) return;
 
   try {
-    showBanner('Đang đồng bộ và xóa trên GitHub...');
-    await fetchLatestDataFromGitHub();
-    const realIdx = items.findIndex(it => it.id === item.id && it.imagePath === item.imagePath);
-    if (realIdx === -1) throw new Error('Không tìm thấy dòng cần xóa trên bản mới nhất.');
-    const removed = items.splice(realIdx, 1)[0];
-    const usedElsewhere = items.some(it => it.imagePath === removed.imagePath);
-    const deletes = (!usedElsewhere && removed.imagePath) ? [removed.imagePath] : [];
-    const dataJs = 'window.ROWANTO_FEEDBACKS = ' + JSON.stringify(items, null, 4) + ';\n';
-    const commitSha = await commitToGitHub({
-      upserts: [{ path: 'data.js', base64: textToBase64(dataJs) }],
-      deletes,
-      message: `Delete feedback ${removed.id}`
-    });
+    showBanner('Đang xóa trên GitHub...');
+    let commitSha = '';
+    if (proxyAvailable) {
+      const result = await callProxy({
+        action: 'delete',
+        originalId: item.id,
+        originalPath: item.imagePath
+      });
+      if (Array.isArray(result.items)) items = result.items;
+      commitSha = result.commitSha || '';
+    } else {
+      await fetchLatestDataFromGitHub();
+      const realIdx = items.findIndex(it => it.id === item.id && it.imagePath === item.imagePath);
+      if (realIdx === -1) throw new Error('Không tìm thấy dòng cần xóa trên bản mới nhất.');
+      const removed = items.splice(realIdx, 1)[0];
+      const usedElsewhere = items.some(it => it.imagePath === removed.imagePath);
+      const deletes = (!usedElsewhere && removed.imagePath) ? [removed.imagePath] : [];
+      const dataJs = 'window.ROWANTO_FEEDBACKS = ' + JSON.stringify(items, null, 4) + ';\n';
+      commitSha = await commitToGitHub({
+        upserts: [{ path: 'data.js', base64: textToBase64(dataJs) }],
+        deletes,
+        message: `Delete feedback ${removed.id}`
+      });
+    }
     renderTable();
-    showBanner(`Đã xóa dòng #${removed.id} (commit ${commitSha.slice(0, 7)}). Trang công khai sẽ tự cập nhật sau ~30–60 giây.`);
+    showBanner(`Đã xóa dòng #${item.id}${commitSha ? ' (commit ' + commitSha.slice(0, 7) + ')' : ''}. Bản cập nhật công khai sẽ đồng bộ sau ~15–60 giây.`);
   } catch (err) {
     showBanner('Lỗi khi xóa: ' + err.message, true);
   }
@@ -800,12 +902,34 @@ async function refreshDataFromOrigin() {
   } catch (_) {}
 }
 
-renderTable();
-if (getToken()) {
-  verifyToken(getToken(), true);
-} else {
-  refreshDataFromOrigin();
+async function initBackend() {
+  renderTable();
+  const apiUrl = getApiUrl();
+  if (apiUrl) {
+    try {
+      const res = await fetch(apiUrl + '?t=' + Date.now(), { cache: 'no-store' });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data && data.ok) {
+        proxyAvailable = true;
+        proxyRequiresPin = Boolean(data.requiresPin);
+        if (Array.isArray(data.items)) items = data.items;
+        setAdminState(true);
+        return;
+      }
+      if (res.status === 503 && data && data.unconfigured) {
+        showBanner('Vercel đang thiếu biến môi trường GITHUB_TOKEN (vào Vercel Project → Settings → Environment Variables để thêm).', true);
+      }
+    } catch (_) {}
+  }
+
+  if (getToken()) {
+    verifyToken(getToken(), true);
+  } else {
+    refreshDataFromOrigin();
+  }
 }
+
+initBackend();
 </script>
 </body>
 </html>
