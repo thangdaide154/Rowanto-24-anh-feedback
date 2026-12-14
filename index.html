@@ -39,6 +39,8 @@ table{border-collapse:separate;border-spacing:0;width:100%;background:#fff;table
 th,td{text-align:left;vertical-align:top;padding:15px 17px;overflow-wrap:anywhere}
 td{border-bottom:1px solid var(--line)}
 th{position:sticky;top:var(--sticky-h,158px);background:#234e66;color:#fff;font-size:14px;padding:11px 17px;z-index:10}
+th:first-child,td:first-child{text-align:center}
+td:first-child{font-weight:600;color:var(--muted)}
 th:first-child{border-radius:7px 0 0 0}
 th:last-child{border-radius:0 7px 0 0}
 tbody tr:last-child td{border-bottom:0}
@@ -80,9 +82,10 @@ dialog::backdrop{background:rgba(15,38,54,.5)}
   thead,colgroup{display:none}
   td{padding:11px 15px;border:none}
   td:before{display:block;font-weight:600;margin-bottom:4px;color:var(--muted);font-size:12px;letter-spacing:.2px}
-  td:nth-child(1):before{content:"Vấn đề khách hàng gặp phải"}
-  td:nth-child(2):before{content:"Cách giải quyết trong feedback"}
-  td:nth-child(3):before{content:"Tên ảnh"}
+  td:nth-child(1):before{content:"STT"}
+  td:nth-child(2):before{content:"Vấn đề khách hàng gặp phải"}
+  td:nth-child(3):before{content:"Cách giải quyết trong feedback"}
+  td:nth-child(4):before{content:"Tên ảnh"}
   tr{border:1px solid var(--line);border-radius:8px;background:#fff;margin:0 0 13px;overflow:hidden}
   td+td{border-top:1px dashed var(--line)}
   .field-row{grid-template-columns:1fr}
@@ -126,8 +129,6 @@ dialog::backdrop{background:rgba(15,38,54,.5)}
       <option value="nhom/Thoát vị">Thoát vị</option>
       <option value="nhom/Trượt đĩa đệm">Trượt đĩa đệm (chưa có)</option>
     </select>
-    <button type="button" aria-pressed="false" id="unique">Ẩn ảnh cùng cuộc trò chuyện</button>
-    <button type="button" id="reset">Đặt lại</button>
     <button type="button" id="add-btn" class="btn-primary" hidden>+ Thêm feedback</button>
     <output aria-live="polite"></output>
   </section>
@@ -137,9 +138,10 @@ dialog::backdrop{background:rgba(15,38,54,.5)}
 <main>
 
   <table>
-    <colgroup><col style="width:29%"><col style="width:42%"><col style="width:29%"></colgroup>
+    <colgroup><col style="width:64px"><col style="width:28%"><col style="width:40%"><col></colgroup>
     <thead>
       <tr>
+        <th>STT</th>
         <th>Vấn đề khách hàng gặp phải</th>
         <th>Cách giải quyết trong feedback</th>
         <th>Tên ảnh</th>
@@ -147,7 +149,7 @@ dialog::backdrop{background:rgba(15,38,54,.5)}
     </thead>
     <tbody id="tbody"></tbody>
   </table>
-  <p id="empty" hidden>Không tìm thấy phản hồi phù hợp. Hãy thử từ khóa khác hoặc đặt lại bộ lọc.</p>
+  <p id="empty" hidden>Không tìm thấy phản hồi phù hợp. Hãy thử từ khóa hoặc bộ lọc khác.</p>
 </main>
 
 <dialog id="auth-dialog" aria-labelledby="auth-title">
@@ -295,7 +297,6 @@ const PROXY_API_URL = 'https://rowanto-24-anh-feedback.netlify.app/api/feedback'
 const $ = s => document.querySelector(s);
 const q = $('#query');
 const topicSel = $('#topic');
-const uniqueBtn = $('#unique');
 const tbody = $('#tbody');
 const adminBtn = $('#admin-btn');
 const addBtn = $('#add-btn');
@@ -335,6 +336,15 @@ function showBanner(msg, isErr = false) {
 }
 $('#sync-close').onclick = () => { syncBanner.hidden = true; };
 
+function countForOption(val) {
+  if (!val) return items.length;
+  if (val.startsWith('nhom/')) {
+    const groupName = val.slice(5);
+    return items.filter(it => (it.types || '').split(',').map(s => s.trim()).includes(groupName)).length;
+  }
+  return items.filter(it => it.topic === val).length;
+}
+
 function populateTopicOptions() {
   const prev = topicSel.value;
   Array.from(topicSel.options).forEach(opt => {
@@ -343,6 +353,11 @@ function populateTopicOptions() {
   for (const title of new Set(items.map(r => r.topic).filter(Boolean))) {
     topicSel.add(new Option(title, title));
   }
+  Array.from(topicSel.options).forEach(opt => {
+    const base = opt.dataset.label || opt.textContent;
+    opt.dataset.label = base;
+    opt.textContent = `${base} (${countForOption(opt.value)})`;
+  });
   if (Array.from(topicSel.options).some(o => o.value === prev)) topicSel.value = prev;
 }
 
@@ -351,9 +366,11 @@ function renderTable() {
   items.forEach((item, idx) => {
     const tr = document.createElement('tr');
     tr.dataset.id = item.id || '';
-    tr.dataset.group = item.group || item.id || '';
     tr.dataset.topic = item.topic || '';
     tr.dataset.types = item.types || '';
+
+    const tdStt = document.createElement('td');
+    tdStt.textContent = String(idx + 1);
 
     const tdProb = document.createElement('td');
     tdProb.textContent = item.problem || '';
@@ -395,7 +412,7 @@ function renderTable() {
       tdImg.appendChild(actions);
     }
 
-    tr.append(tdProb, tdSol, tdImg);
+    tr.append(tdStt, tdProb, tdSol, tdImg);
     tbody.appendChild(tr);
   });
   populateTopicOptions();
@@ -404,8 +421,6 @@ function renderTable() {
 
 function refresh() {
   const keys = norm(q.value).split(' ').filter(Boolean);
-  const seen = new Set();
-  const clean = uniqueBtn.getAttribute('aria-pressed') === 'true';
   let count = 0;
   const rows = Array.from(tbody.querySelectorAll('tr'));
   const textOf = r => norm(r.textContent + ' ' + (r.dataset.id || '') + ' ' + (r.dataset.topic || '') + ' ' + (r.dataset.types || ''));
@@ -414,12 +429,14 @@ function refresh() {
   const preferPhrase = keys.length > 1 && rows.some(r => selected(r) && textOf(r).includes(phrase));
 
   rows.forEach(r => {
-    const id = r.dataset.group;
     const content = textOf(r);
     const matchText = keys.length === 0 || (preferPhrase ? content.includes(phrase) : keys.every(k => content.includes(k)));
-    const show = selected(r) && matchText && !(clean && seen.has(id));
+    const show = selected(r) && matchText;
     r.hidden = !show;
-    if (show) { seen.add(id); count++; }
+    if (show) {
+      count++;
+      if (r.firstElementChild) r.firstElementChild.textContent = String(count);
+    }
   });
 
   $('output').textContent = count + ' / ' + rows.length + ' ảnh';
@@ -428,22 +445,11 @@ function refresh() {
     'Feedback page hãng': 'Cần ảnh đánh giá hoặc bình luận trên fanpage. Ảnh 02 là tin nhắn Zalo.',
     'Trượt đĩa đệm': 'Ảnh 24 chỉ nêu đau lưng khi mang vác. Cần ảnh có nhắc rõ trượt đĩa đệm.'
   };
-  $('#empty').textContent = missing[topicSel.value.slice(5)] || 'Không tìm thấy phản hồi phù hợp. Hãy thử từ khóa khác hoặc đặt lại bộ lọc.';
+  $('#empty').textContent = missing[topicSel.value.slice(5)] || 'Không tìm thấy phản hồi phù hợp. Hãy thử từ khóa hoặc bộ lọc khác.';
 }
 
 q.addEventListener('input', refresh);
 topicSel.addEventListener('change', refresh);
-uniqueBtn.onclick = () => {
-  uniqueBtn.setAttribute('aria-pressed', String(uniqueBtn.getAttribute('aria-pressed') !== 'true'));
-  refresh();
-};
-$('#reset').onclick = () => {
-  q.value = '';
-  topicSel.value = '';
-  uniqueBtn.setAttribute('aria-pressed', 'false');
-  refresh();
-  q.focus();
-};
 
 async function ghFetch(path, options = {}, tokenOverride) {
   const token = tokenOverride ?? getToken();
